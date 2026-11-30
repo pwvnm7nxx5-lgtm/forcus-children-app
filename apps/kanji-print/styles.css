@@ -20,7 +20,7 @@
   --trace-font-weight: 300;
   --trace-weight-opacity: 1;
   --letter-spacing: 0px;
-  --ruby-font-size: 7px;
+  --ruby-font-size: 10.5px;
   --ruby-opacity: 0.8;
   --ruby-spacing: 0px;
 }
@@ -341,6 +341,7 @@ textarea {
 }
 
 .annotation-reading-label,
+.annotation-size-label,
 .annotation-piece-label {
   display: grid;
   align-items: center;
@@ -352,6 +353,7 @@ textarea {
 }
 
 .annotation-reading-input,
+.annotation-size-input,
 .annotation-piece-input {
   width: 78px;
   height: 32px;
@@ -367,7 +369,12 @@ textarea {
   width: 64px;
 }
 
+.annotation-size-input {
+  width: 62px;
+}
+
 .annotation-reading-input:focus,
+.annotation-size-input:focus,
 .annotation-piece-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(21, 118, 168, 0.14);
@@ -375,6 +382,7 @@ textarea {
 }
 
 .annotation-reading-input:focus-visible,
+.annotation-size-input:focus-visible,
 .annotation-piece-input:focus-visible,
 .annotation-mode button:focus-visible {
   outline: 3px solid rgba(21, 118, 168, 0.42);
@@ -746,6 +754,7 @@ button:hover {
   font-weight: 700;
   letter-spacing: var(--ruby-spacing);
   line-height: 1.1;
+  white-space: nowrap;
   writing-mode: vertical-rl;
   text-orientation: mixed;
   z-index: 2;
@@ -783,7 +792,7 @@ button:hover {
   text-align: center;
   white-space: nowrap;
   writing-mode: horizontal-tb;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
 .grouped-ruby-cell.grouped-ruby-vertical {
@@ -796,7 +805,7 @@ button:hover {
 .grouped-ruby-cell.grouped-ruby-vertical .ruby-text {
   max-height: 100%;
   writing-mode: vertical-rl;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .ruby-group-layer {

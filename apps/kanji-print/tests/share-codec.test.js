@@ -141,6 +141,28 @@ test("version 2 restores text, readings, line breaks, and print settings", async
   assert.equal(restored.direction, "rtl");
   assert.equal(restored.cols, "6");
   assert.equal(restored.rows, "16");
+  assert.equal(restored.rubyFontSize, "7");
+  assert.equal(restored.readingAnnotations[0].rubyFontSize, undefined);
+  assert.equal(codec.compactState(state)[1].ra[0].length, 12);
+});
+
+test("version 2 appends and restores only explicit annotation ruby size overrides", async () => {
+  const state = buildState();
+  state.rubyFontSize = "10.5";
+  state.readingAnnotations[0].rubyFontSize = 9.25;
+  state.readingAnnotations[2].rubyFontSize = 14;
+
+  const compact = codec.compactState(state);
+  assert.equal(compact[1].rf, "10.5");
+  assert.equal(compact[1].ra[0].length, 13);
+  assert.equal(compact[1].ra[0][12], 9.25);
+  assert.equal(compact[1].ra[1].length, 12);
+  assert.equal(compact[1].ra[2][12], 14);
+
+  const restored = await codec.decodeShareValue(await codec.encodeShareValue(state));
+  assert.deepEqual(restored, state);
+  assert.equal(restored.readingAnnotations[0].rubyFontSize, 9.25);
+  assert.equal(restored.readingAnnotations[1].rubyFontSize, undefined);
 });
 
 test("legacy data links remain readable", async () => {

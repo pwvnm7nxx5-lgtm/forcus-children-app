@@ -59,7 +59,7 @@ A4の印刷倍率を上げても、内容が収まる場合に固定高さの余
 
 `共有URLをコピー` で文章と設定をURL内に保存できます。共有データはバージョン付きのコンパクトJSONへ変換したあと、ブラウザ標準のDEFLATEで圧縮します。旧形式の `#data=` リンクも引き続き開けます。詳しい形式と30セットを1リンクへまとめる規則は [SHARE_FORMAT.md](SHARE_FORMAT.md) にあります。
 
-このアプリはサーバー処理を使いません。読み仮名の自動作成には、同梱した Kuroshiro / Kuromoji のブラウザ用ファイルと辞書を使います。`index.html`、`styles.css`、`app.js`、`share-codec.js`、`reading-candidates.js`、`reading-word-map.js`、`reading-dictionary.js`、`reading-corrections.js`、`reading-lookup.js`、`reading-layout.js`、`reading-keyboard.js`、`reading-input-state.js`、`vendor/` を同じ構成で配置してください。ライセンスは `vendor/` 内の各ファイルを確認してください。
+このアプリはサーバー処理を使いません。読み仮名の自動作成には同梱した Kuroshiro / Kuromoji のブラウザ用ファイルと辞書を使います。静的ファイルは現在のディレクトリ構成を保って配置してください。ルビの表示には `ruby-fit.js` が必要です。ライセンスは `vendor/` 内の各ファイルを確認してください。
 
 共有URLの回帰確認は、アプリを開いた専用Playwright CLIセッションで次を実行します。
 

@@ -50,11 +50,14 @@ https://pwvnm7nxx5-lgtm.github.io/forcus-children-app/apps/kanji-print/index.htm
   correctionReading,
   needsReview,
   manual,
-  reviewReason
+  reviewReason,
+  rubyFontSize
 ]
 ```
 
 `pieces` の各要素は `[surface, reading, sourceStart, sourceEnd]` です。`modeIsSplit` は字ごとに分ける場合が `1` です。熟字訓としてまとめる場合は `0` です。
+
+`rubyFontSize` は任意です。値は5以上14以下の数値です。小数も使えます。指定すると当該 annotation だけに適用します。配列の index 12 に追加します。指定しない場合は配列を index 11 で終えます。このため従来のバージョン2配列は変更せずに復元できます。全体の `rubyFontSize` は `rf` に保存します。
 
 ## ノエル側で30セットを1リンクにする規則
 
