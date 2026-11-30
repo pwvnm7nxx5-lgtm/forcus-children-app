@@ -75,6 +75,7 @@ const readingLookupApi = window.KANJI_READING_LOOKUP;
 const readingLayoutApi = window.KANJI_READING_LAYOUT;
 const readingKeyboard = window.KANJI_READING_KEYBOARD;
 const readingInputState = window.KANJI_READING_INPUT_STATE;
+const shareCodec = window.KANJI_SHARE_CODEC;
 let readingDictionary = null;
 let readingDictionaryInitError = null;
 try {
@@ -1590,7 +1591,7 @@ function applyState(state) {
   }
 }
 
-function encodeState(state) {
+function encodeLegacyState(state) {
   const json = JSON.stringify(state);
   const bytes = new TextEncoder().encode(json);
   let binary = "";
@@ -1600,7 +1601,7 @@ function encodeState(state) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function decodeState(value) {
+function decodeLegacyState(value) {
   try {
     const padded = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
     const binary = atob(padded);
@@ -1619,10 +1620,15 @@ function saveState() {
   }
 }
 
-function loadInitialState() {
-  const hash = window.location.hash.replace(/^#data=/, "");
+async function loadInitialState() {
+  const hashPrefix = "#data=";
+  const hash = window.location.hash.startsWith(hashPrefix)
+    ? window.location.hash.slice(hashPrefix.length)
+    : "";
   if (hash) {
-    const decoded = decodeState(hash);
+    const decoded = shareCodec?.decodeShareValue
+      ? await shareCodec.decodeShareValue(hash)
+      : decodeLegacyState(hash);
     if (decoded) {
       applyState(decoded);
       return;
@@ -1721,7 +1727,10 @@ function deleteTemplate() {
 }
 
 async function copyShareUrl() {
-  const encoded = encodeState(getState());
+  const state = getState();
+  const encoded = shareCodec?.encodeShareValue
+    ? await shareCodec.encodeShareValue(state)
+    : encodeLegacyState(state);
   const base = `${window.location.origin}${window.location.pathname}`;
   const url = `${base}#data=${encoded}`;
 
@@ -1829,7 +1838,11 @@ function bindEvents() {
   });
 }
 
-loadInitialState();
-bindEvents();
-refreshTemplateList();
-render();
+async function initializeApp() {
+  await loadInitialState();
+  bindEvents();
+  refreshTemplateList();
+  render();
+}
+
+initializeApp();
