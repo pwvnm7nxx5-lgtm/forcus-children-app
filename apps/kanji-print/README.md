@@ -57,6 +57,14 @@ A4の印刷倍率を上げても、内容が収まる場合に固定高さの余
 
 読みのキーボード操作には、同梱の reading-keyboard.js も使用します。
 
-`共有URLをコピー` で文章と設定をURL内に保存できます。GitHub Pages、Netlify、社内共有サーバーなどにこのフォルダを置くと、そのURLを送るだけで同じプリントを開けます。
+`共有URLをコピー` で文章と設定をURL内に保存できます。共有データはバージョン付きのコンパクトJSONへ変換したあと、ブラウザ標準のDEFLATEで圧縮します。旧形式の `#data=` リンクも引き続き開けます。詳しい形式と30セットを1リンクへまとめる規則は [SHARE_FORMAT.md](SHARE_FORMAT.md) にあります。
 
-このアプリはサーバー処理を使いません。読み仮名の自動作成には、同梱した Kuroshiro / Kuromoji のブラウザ用ファイルと辞書を使います。`index.html`、`styles.css`、`app.js`、`reading-candidates.js`、`reading-word-map.js`、`reading-dictionary.js`、`reading-corrections.js`、`reading-lookup.js`、`reading-layout.js`、`reading-keyboard.js`、`reading-input-state.js`、`vendor/` を同じ構成で配置してください。ライセンスは `vendor/` 内の各ファイルを確認してください。
+このアプリはサーバー処理を使いません。読み仮名の自動作成には、同梱した Kuroshiro / Kuromoji のブラウザ用ファイルと辞書を使います。`index.html`、`styles.css`、`app.js`、`share-codec.js`、`reading-candidates.js`、`reading-word-map.js`、`reading-dictionary.js`、`reading-corrections.js`、`reading-lookup.js`、`reading-layout.js`、`reading-keyboard.js`、`reading-input-state.js`、`vendor/` を同じ構成で配置してください。ライセンスは `vendor/` 内の各ファイルを確認してください。
+
+共有URLの回帰確認は、アプリを開いた専用Playwright CLIセッションで次を実行します。
+
+```text
+playwright-cli --session <name> run-code --filename scripts/verify-kanji-share.js
+```
+
+代表1ページの旧形式と新形式を比較します。30セットのプレビュー枚数とPDF枚数も確認します。無効な共有データでローカル編集が失われないことも確認します。
