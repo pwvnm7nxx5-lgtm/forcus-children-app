@@ -24,7 +24,23 @@ test("all reading assets share the current cache key", () => {
     .map((match) => match[2]);
   assert.ok(versions.length > 1);
   assert.equal(new Set(versions).size, 1);
-  assert.equal(versions[0], "furigana-v12");
+  assert.equal(versions[0], "furigana-v13");
+});
+
+test("ruby text stays in one lane and uses fitted inline sizes", () => {
+  const rubyTextBlock = styles.match(/\.ruby-text\s*\{([\s\S]*?)\n\}/u)?.[1] || "";
+  const groupedRubyTextBlock = styles.match(/\.grouped-ruby-cell \.ruby-text\s*\{([\s\S]*?)\n\}/u)?.[1] || "";
+  const groupedVerticalBlock = styles.match(/\.grouped-ruby-cell\.grouped-ruby-vertical \.ruby-text\s*\{([\s\S]*?)\n\}/u)?.[1] || "";
+  assert.match(rubyTextBlock, /white-space:\s*nowrap/u);
+  assert.match(groupedVerticalBlock, /white-space:\s*nowrap/u);
+  assert.doesNotMatch(groupedRubyTextBlock, /text-overflow:\s*ellipsis/u);
+  assert.match(app, /fitRubyTextElements\(page\)/u);
+  assert.match(app, /rubyRequestedSize/u);
+});
+
+test("new worksheets start at a decimal ruby size of 10.5 pixels", () => {
+  assert.match(index, /id="rubyFontSize"[^>]*min="5"[^>]*max="14"[^>]*step="any"[^>]*value="10\.5"/u);
+  assert.match(styles, /--ruby-font-size:\s*10\.5px/u);
 });
 
 test("print sheet height respects the scaled print area without hiding content", () => {

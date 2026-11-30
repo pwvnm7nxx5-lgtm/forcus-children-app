@@ -75,7 +75,9 @@ const readingLookupApi = window.KANJI_READING_LOOKUP;
 const readingLayoutApi = window.KANJI_READING_LAYOUT;
 const readingKeyboard = window.KANJI_READING_KEYBOARD;
 const readingInputState = window.KANJI_READING_INPUT_STATE;
+const rubyFit = window.KANJI_RUBY_FIT;
 const shareCodec = window.KANJI_SHARE_CODEC;
+const rubyMeasurementCache = new Map();
 let readingDictionary = null;
 let readingDictionaryInitError = null;
 try {
@@ -639,6 +641,10 @@ function normalizeReadingAnnotation(entry, index) {
     manual: Boolean(entry?.manual),
     reviewReason: String(entry?.reviewReason || ""),
   };
+  const rubyFontSize = rubyFit.parseEditableSize(entry?.rubyFontSize);
+  if (rubyFontSize !== null) {
+    annotation.rubyFontSize = rubyFontSize;
+  }
   if (!Number.isFinite(annotation.sourceStart)) annotation.sourceStart = 0;
   if (!Number.isFinite(annotation.sourceEnd)) annotation.sourceEnd = annotation.sourceStart + Array.from(annotation.surface).length;
   annotation.sourceIndices = getAnnotationSourceIndices(annotation);
@@ -666,7 +672,12 @@ function normalizeReadingAnnotations(entries) {
         getAnnotationSourceIndices(annotation),
       );
       if (migrated.length) {
-        return migrated;
+        return migrated.map((entry) => {
+          if (annotation.rubyFontSize === undefined) {
+            return entry;
+          }
+          return { ...entry, rubyFontSize: annotation.rubyFontSize };
+        });
       }
     }
     return [annotation];
@@ -963,6 +974,20 @@ function updateReadingAnnotation(id, update) {
   render();
 }
 
+function updateReadingAnnotationRubyFontSize(id, value) {
+  const annotation = readingState.annotations.find((entry) => entry.id === id);
+  if (!annotation) {
+    return;
+  }
+  const rubyFontSize = rubyFit.parseEditableSize(value);
+  if (rubyFontSize === null) {
+    delete annotation.rubyFontSize;
+  } else {
+    annotation.rubyFontSize = rubyFontSize;
+  }
+  render();
+}
+
 function renderReadingAnnotations() {
   if (!els.annotationSummary || !els.readingAnnotations) {
     return;
@@ -1032,6 +1057,26 @@ function renderReadingAnnotations() {
     readingInput.addEventListener("keydown", handleReadingInputKeydown);
     readingLabel.append(readingInput);
     edit.append(readingLabel);
+
+    const sizeLabel = document.createElement("label");
+    sizeLabel.className = "annotation-size-label";
+    sizeLabel.append(document.createTextNode("個別サイズ"));
+    const sizeInput = document.createElement("input");
+    sizeInput.className = "annotation-size-input";
+    sizeInput.type = "number";
+    sizeInput.min = String(rubyFit.MIN_EDITABLE_SIZE);
+    sizeInput.max = String(rubyFit.MAX_EDITABLE_SIZE);
+    sizeInput.step = "any";
+    sizeInput.placeholder = "全体";
+    sizeInput.value = annotation.rubyFontSize === undefined
+      ? ""
+      : String(annotation.rubyFontSize);
+    sizeInput.setAttribute("aria-label", `${annotation.surface}のルビサイズ`);
+    sizeInput.addEventListener("change", () => {
+      updateReadingAnnotationRubyFontSize(annotation.id, sizeInput.value);
+    });
+    sizeLabel.append(sizeInput);
+    edit.append(sizeLabel);
 
     const mode = document.createElement("div");
     mode.className = "annotation-mode";
@@ -1112,7 +1157,9 @@ function buildPageReadingLayout(chars, annotations, rows, cols, direction) {
   annotations.forEach((annotation) => {
     if (annotation.mode === "split") {
       annotation.pieces.forEach((piece) => {
-        if (piece.reading) cellReadings.set(piece.sourceStart, piece.reading);
+        if (piece.reading) {
+          cellReadings.set(piece.sourceStart, { annotation, reading: piece.reading });
+        }
       });
       return;
     }
@@ -1138,7 +1185,112 @@ function buildPageReadingLayout(chars, annotations, rows, cols, direction) {
   return { cellReadings, groups };
 }
 
-function createGroupedRubyLayer(cols, rows, groups) {
+function getRequestedRubyFontSize(annotation, defaultRubyFontSize) {
+  return rubyFit.resolveEditableSize(annotation?.rubyFontSize, defaultRubyFontSize);
+}
+
+function prepareRubyText(text, requestedSize) {
+  const normalizedSize = rubyFit.resolveEditableSize(requestedSize);
+  text.style.fontSize = `${normalizedSize}px`;
+  text.dataset.rubyRequestedSize = String(normalizedSize);
+}
+
+function cssPixels(value) {
+  const parsed = Number.parseFloat(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function getRubyAvailableSize(text) {
+  const container = text.parentElement;
+  if (!container) {
+    return { width: 0, height: 0 };
+  }
+  if (!container.classList.contains("grouped-ruby-cell")) {
+    const rect = text.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  }
+  const style = getComputedStyle(container);
+  return {
+    width: container.clientWidth - cssPixels(style.paddingLeft) - cssPixels(style.paddingRight),
+    height: container.clientHeight - cssPixels(style.paddingTop) - cssPixels(style.paddingBottom),
+  };
+}
+
+function measureRubyText(text, requestedSize) {
+  const style = getComputedStyle(text);
+  const cacheKey = [
+    text.textContent,
+    requestedSize,
+    style.fontFamily,
+    style.fontWeight,
+    style.fontStyle,
+    style.letterSpacing,
+    style.lineHeight,
+    style.writingMode,
+    style.textOrientation,
+  ].join("\u001f");
+  const cached = rubyMeasurementCache.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
+  const probe = document.createElement("span");
+  probe.textContent = text.textContent;
+  Object.assign(probe.style, {
+    display: "inline-block",
+    position: "fixed",
+    inset: "auto",
+    left: "-10000px",
+    top: "0",
+    width: "max-content",
+    height: "max-content",
+    maxWidth: "none",
+    maxHeight: "none",
+    overflow: "visible",
+    visibility: "hidden",
+    pointerEvents: "none",
+    whiteSpace: "nowrap",
+    fontFamily: style.fontFamily,
+    fontSize: `${requestedSize}px`,
+    fontStyle: style.fontStyle,
+    fontWeight: style.fontWeight,
+    letterSpacing: style.letterSpacing,
+    lineHeight: style.lineHeight,
+    writingMode: style.writingMode,
+    textOrientation: style.textOrientation,
+  });
+  document.body.append(probe);
+  const rect = probe.getBoundingClientRect();
+  const measured = { width: rect.width, height: rect.height };
+  probe.remove();
+  rubyMeasurementCache.set(cacheKey, measured);
+  return measured;
+}
+
+function fitRubyTextElement(text) {
+  const requestedSize = Number(text.dataset.rubyRequestedSize);
+  if (!Number.isFinite(requestedSize) || !text.textContent) {
+    return;
+  }
+  text.style.fontSize = `${requestedSize}px`;
+  const available = getRubyAvailableSize(text);
+  const measured = measureRubyText(text, requestedSize);
+  const fittedSize = rubyFit.calculateFittedSize({
+    requestedSize,
+    availableWidth: available.width,
+    availableHeight: available.height,
+    measuredWidth: measured.width,
+    measuredHeight: measured.height,
+  });
+  text.style.fontSize = `${fittedSize}px`;
+  text.dataset.rubyFittedSize = String(fittedSize);
+}
+
+function fitRubyTextElements(root = els.pages) {
+  root.querySelectorAll(".ruby-text[data-ruby-requested-size]").forEach(fitRubyTextElement);
+}
+
+function createGroupedRubyLayer(cols, rows, groups, defaultRubyFontSize) {
   if (!groups.length) return null;
   const layer = document.createElement("div");
   layer.className = "ruby-group-layer";
@@ -1159,6 +1311,7 @@ function createGroupedRubyLayer(cols, rows, groups) {
       const text = document.createElement("span");
       text.className = "ruby-text";
       text.textContent = annotation.reading;
+      prepareRubyText(text, getRequestedRubyFontSize(annotation, defaultRubyFontSize));
       group.append(text);
       layer.append(group);
     });
@@ -1189,7 +1342,7 @@ function render() {
   const weightStyle = normalizeFontWeight(els.fontWeight.value);
   const letterSpacing = clampNumber(els.letterSpacing.value, -2, 6, 0);
   const opacity = clampNumber(els.opacity.value, 8, 45, 24) / 100;
-  const rubyFontSize = clampNumber(els.rubyFontSize.value, 5, 14, 7);
+  const rubyFontSize = rubyFit.resolveEditableSize(els.rubyFontSize.value);
   const rubyOpacity = clampNumber(els.rubyOpacity.value, 20, 100, 80) / 100;
   const rubySpacing = clampNumber(els.rubySpacing.value, 0, 4, 0);
   const sheetCount = clampNumber(els.sheetCount.value, 1, 30, 1);
@@ -1265,17 +1418,18 @@ function render() {
       for (let col = 0; col < cols; col += 1) {
         const cell = cells[row * cols + col];
         grid.append(createTextCell(cell.char, cell.guide, cell.readingFocus));
-        grid.append(createRubyCell(cell.reading));
+        grid.append(createRubyCell(cell.reading, rubyFontSize));
       }
     }
 
-    const groupedRubyLayer = createGroupedRubyLayer(cols, rows, readingLayout.groups);
+    const groupedRubyLayer = createGroupedRubyLayer(cols, rows, readingLayout.groups, rubyFontSize);
     if (groupedRubyLayer) {
       grid.append(groupedRubyLayer);
     }
 
     applyPunchGuide(page);
     els.pages.append(page);
+    fitRubyTextElements(page);
     });
   }
 
@@ -1357,13 +1511,17 @@ function markSelectedTextAsGuide() {
   render();
 }
 
-function createRubyCell(reading = "") {
+function createRubyCell(readingEntry = null, defaultRubyFontSize = rubyFit.DEFAULT_SIZE) {
   const cell = document.createElement("div");
   cell.className = "ruby-cell";
-  if (reading) {
+  if (readingEntry?.reading) {
     const span = document.createElement("span");
     span.className = "ruby-text";
-    span.textContent = reading;
+    span.textContent = readingEntry.reading;
+    prepareRubyText(
+      span,
+      getRequestedRubyFontSize(readingEntry.annotation, defaultRubyFontSize),
+    );
     cell.append(span);
   }
   return cell;
@@ -1465,7 +1623,7 @@ function getState() {
     fontWeight: els.fontWeight.value,
     letterSpacing: els.letterSpacing.value,
     opacity: els.opacity.value,
-    rubyFontSize: els.rubyFontSize.value,
+    rubyFontSize: String(rubyFit.resolveEditableSize(els.rubyFontSize.value)),
     rubyOpacity: els.rubyOpacity.value,
     rubySpacing: els.rubySpacing.value,
     stripSpaces: els.stripSpaces.checked,
@@ -1496,7 +1654,7 @@ function getTemplateSettings() {
     fontWeight: els.fontWeight.value,
     letterSpacing: els.letterSpacing.value,
     opacity: els.opacity.value,
-    rubyFontSize: els.rubyFontSize.value,
+    rubyFontSize: String(rubyFit.resolveEditableSize(els.rubyFontSize.value)),
     rubyOpacity: els.rubyOpacity.value,
     rubySpacing: els.rubySpacing.value,
     stripSpaces: els.stripSpaces.checked,
@@ -1542,6 +1700,7 @@ function applyState(state) {
       els[elementKey].value = state[stateKey];
     }
   });
+  els.rubyFontSize.value = String(rubyFit.resolveEditableSize(els.rubyFontSize.value));
 
   if (state.fontWeight !== undefined) {
     els.fontWeight.value = normalizeFontWeight(state.fontWeight).value;
@@ -1743,18 +1902,16 @@ async function copyShareUrl() {
   }
 }
 
-function waitForPrintReady() {
-  return new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const fontsReady = document.fonts?.ready || Promise.resolve();
-        Promise.race([
-          fontsReady,
-          new Promise((timeoutResolve) => setTimeout(timeoutResolve, 250)),
-        ]).finally(resolve);
-      });
-    });
-  });
+async function waitForPrintReady() {
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const fontsReady = document.fonts?.ready || Promise.resolve();
+  await Promise.race([
+    fontsReady,
+    new Promise((resolve) => setTimeout(resolve, 250)),
+  ]);
+  rubyMeasurementCache.clear();
+  fitRubyTextElements();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
 }
 
 function bindEvents() {
@@ -1789,6 +1946,11 @@ function bindEvents() {
   controls.forEach((control) => {
     control.addEventListener("input", render);
     control.addEventListener("change", render);
+  });
+
+  els.rubyFontSize.addEventListener("change", () => {
+    els.rubyFontSize.value = String(rubyFit.resolveEditableSize(els.rubyFontSize.value));
+    render();
   });
 
   els.spaceAsBlank.addEventListener("change", () => {

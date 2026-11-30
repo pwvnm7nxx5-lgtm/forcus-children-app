@@ -51,6 +51,17 @@
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
 
+  function normalizeRubyFontSize(value) {
+    if (value === "" || value === null || value === undefined) {
+      return null;
+    }
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) {
+      return null;
+    }
+    return Math.min(14, Math.max(5, parsed));
+  }
+
   function toBase64Url(bytes) {
     let binary = "";
     for (let index = 0; index < bytes.length; index += 8192) {
@@ -86,7 +97,7 @@
   function compactAnnotation(annotation) {
     const reading = String(annotation?.reading || "");
     const correctionReading = String(annotation?.correctionReading || "");
-    return [
+    const compact = [
       String(annotation?.id || ""),
       String(annotation?.surface || ""),
       reading,
@@ -100,6 +111,11 @@
       annotation?.manual ? 1 : 0,
       String(annotation?.reviewReason || ""),
     ];
+    const rubyFontSize = normalizeRubyFontSize(annotation?.rubyFontSize);
+    if (rubyFontSize !== null) {
+      compact.push(rubyFontSize);
+    }
+    return compact;
   }
 
   function expandPiece(piece) {
@@ -139,6 +155,10 @@
     }
     if (annotation[7] !== null && Number.isFinite(Number(annotation[7]))) {
       expanded.sourceEnd = Number(annotation[7]);
+    }
+    const rubyFontSize = normalizeRubyFontSize(annotation[12]);
+    if (rubyFontSize !== null) {
+      expanded.rubyFontSize = rubyFontSize;
     }
     return expanded;
   }
