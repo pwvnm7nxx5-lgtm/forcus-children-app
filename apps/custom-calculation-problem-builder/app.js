@@ -2119,6 +2119,23 @@ function formatShiftedDigitData(value, width, shift) {
   return { digits, decimalAfterIndex: -1 };
 }
 
+// A decimal point is printed content, not a background decoration.
+// SVG ink is retained even when the browser skips background graphics.
+function makeDecimalPoint(className) {
+  const ns = "http://www.w3.org/2000/svg";
+  const point = document.createElementNS(ns, "svg");
+  point.setAttribute("class", className);
+  point.setAttribute("viewBox", "0 0 10 10");
+  point.setAttribute("aria-hidden", "true");
+  const circle = document.createElementNS(ns, "circle");
+  circle.setAttribute("cx", "5");
+  circle.setAttribute("cy", "5");
+  circle.setAttribute("r", "5");
+  circle.setAttribute("fill", "currentColor");
+  point.append(circle);
+  return point;
+}
+
 function makeDigitCell(digit, showCarryBoxes, blank = false, showDecimal = false, helperValue = "") {
   const cell = document.createElement("span");
   cell.className = "digit-cell";
@@ -2140,9 +2157,7 @@ function makeDigitCell(digit, showCarryBoxes, blank = false, showDecimal = false
     cell.append(value);
   }
   if (showDecimal) {
-    const decimal = document.createElement("span");
-    decimal.className = "formula-decimal";
-    cell.append(decimal);
+    cell.append(makeDecimalPoint("formula-decimal"));
   }
   return cell;
 }
@@ -2449,8 +2464,7 @@ function addDivisionBoardDigit(board, value, row, column, className = "") {
 }
 
 function addDivisionBoardDecimal(board, row, column, answer = false) {
-  const decimal = document.createElement("span");
-  decimal.className = `division-board-decimal${answer ? " answer-point" : ""}`;
+  const decimal = makeDecimalPoint(`division-board-decimal${answer ? " answer-point" : ""}`);
   decimal.style.gridRow = String(row);
   decimal.style.gridColumn = String(column);
   board.append(decimal);
