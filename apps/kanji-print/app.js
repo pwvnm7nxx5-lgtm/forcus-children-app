@@ -403,8 +403,8 @@ async function generateReadingAnnotations(sourceText, onProgress = () => {}) {
   return { sourceText, annotations, warning: dictionaryWarning };
 }
 
-function normalizeText(text, cols, rows) {
-  let source = text.replace(/\r\n?/g, "\n");
+function normalizeText(text, cols, rows, annotations) {
+  const source = text.replace(/\r\n?/g, "\n");
   const stripSpaces = !els.spaceAsBlank.checked
     && !els.autoNonKanjiBlank.checked
     && els.stripSpaces.checked;
@@ -459,8 +459,17 @@ function normalizeText(text, cols, rows) {
     fillColumnWithBlanks(true);
   }
 
+  const characters = parseMarkedCharacters(source);
+  const groupedRuns = readingLayoutApi.planGroupedRubyRuns(
+    characters,
+    annotations.filter(isGroupedReading).map((annotation) => ({
+      surface: annotation.surface,
+      sourceIndices: getAnnotationSourceIndices(annotation),
+    })),
+    rows,
+  );
   let previousWasLineBreak = false;
-  for (const { char, guide, sourceIndex } of parseMarkedCharacters(source)) {
+  for (const { char, guide, sourceIndex } of characters) {
     if (char === "\n") {
       if (els.lineBreakColumn.checked && !previousWasLineBreak) {
         fillColumnWithBlanks();
@@ -472,6 +481,11 @@ function normalizeText(text, cols, rows) {
 
     if (stripSpaces && /[ \t\u3000]/u.test(char)) {
       continue;
+    }
+
+    const groupedRunLength = groupedRuns.get(sourceIndex);
+    if (groupedRunLength && position % rows + groupedRunLength > rows) {
+      fillColumnWithBlanks();
     }
 
     const isBlankSpace = els.spaceAsBlank.checked && /[ \t\u3000]/u.test(char);
@@ -1142,7 +1156,28 @@ function renderReadingAnnotations() {
   });
 }
 
-function buildPageReadingLayout(chars, annotations, rows, cols, direction) {
+function isGroupedReading(annotation) {
+  return annotation.mode !== "split" && Boolean(annotation.reading);
+}
+
+function makeGroupedRubyAnchors(pages, annotations, rows, cols) {
+  const groups = annotations.filter(isGroupedReading);
+  if (!groups.length) return new Map();
+  const packedBySource = new Map();
+  pages.forEach((page, pageIndex) => {
+    page.forEach(({ sourceIndex, originalChar, char }, localIndex) => {
+      if (sourceIndex !== null && sourceIndex !== undefined && (originalChar || char)) {
+        packedBySource.set(sourceIndex, pageIndex * rows * cols + localIndex);
+      }
+    });
+  });
+  return new Map(groups.map((annotation) => [
+    annotation,
+    readingLayoutApi.chooseGroupedRubyAnchor(getAnnotationSourceIndices(annotation), packedBySource, rows),
+  ]));
+}
+
+function buildPageReadingLayout(chars, annotations, groupAnchors, rows, cols, direction) {
   const sourceCells = new Map();
   chars.forEach((cell, index) => {
     if (cell.sourceIndex === null || cell.sourceIndex === undefined) return;
@@ -1164,6 +1199,8 @@ function buildPageReadingLayout(chars, annotations, rows, cols, direction) {
       return;
     }
 
+    const anchor = groupAnchors.get(annotation);
+    if (anchor === null || anchor === undefined || !sourceCells.has(anchor)) return;
     const annotationSourceIndices = new Set(getAnnotationSourceIndices(annotation));
     const positions = [];
     for (const [sourceIndex, position] of sourceCells) {
@@ -1174,12 +1211,9 @@ function buildPageReadingLayout(chars, annotations, rows, cols, direction) {
         positions.push({ ...position, sourceIndex: Number(sourceIndex) });
       }
     }
-    if (annotation.reading) {
-      const fragments = readingLayoutApi.buildReadingFragments(positions);
-      fragments.forEach((fragment) => {
-        groups.push({ annotation, ...fragment });
-      });
-    }
+    const fragment = readingLayoutApi.buildReadingFragments(positions)
+      .find((candidate) => candidate.positions.some((position) => position.sourceIndex === anchor));
+    if (fragment) groups.push({ annotation, ...fragment });
   });
 
   return { cellReadings, groups };
@@ -1347,8 +1381,9 @@ function render() {
   const rubySpacing = clampNumber(els.rubySpacing.value, 0, 4, 0);
   const sheetCount = clampNumber(els.sheetCount.value, 1, 30, 1);
   const direction = getDirection();
-  const pageData = normalizeText(els.sourceText.value, cols, rows);
   const activeAnnotations = getActiveReadingAnnotations();
+  const pageData = normalizeText(els.sourceText.value, cols, rows, activeAnnotations);
+  const groupAnchors = makeGroupedRubyAnchors(pageData, activeAnnotations, rows, cols);
   const pageTotal = pageData.length;
   const layout = calculateSheetLayout(cols, rows);
 
@@ -1396,7 +1431,7 @@ function render() {
       guide: false,
       reading: "",
     }));
-    const readingLayout = buildPageReadingLayout(chars, activeAnnotations, rows, cols, direction);
+    const readingLayout = buildPageReadingLayout(chars, activeAnnotations, groupAnchors, rows, cols, direction);
     chars.forEach((sourceCell, index) => {
       const col = Math.floor(index / rows);
       const row = index % rows;

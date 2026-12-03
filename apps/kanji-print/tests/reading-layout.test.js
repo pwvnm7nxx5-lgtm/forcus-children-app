@@ -87,3 +87,31 @@ test("a page fragment remains renderable when only part of a word is visible", (
     { row: 0, col: 1, span: 1, orientation: "vertical", sourceIndices: [51] },
   ]);
 });
+
+test("group reflow plan uses matching uninterrupted source characters and keeps explicit breaks", () => {
+  const characters = [
+    { char: "今", sourceIndex: 2 },
+    { char: "日", sourceIndex: 3 },
+    { char: "今", sourceIndex: 4 },
+    { char: "\n", sourceIndex: 5 },
+    { char: "日", sourceIndex: 6 },
+    { char: "明", sourceIndex: 9 },
+    { char: "日", sourceIndex: 12 },
+  ];
+  const groups = [
+    { surface: "今日", sourceIndices: [2, 3] },
+    { surface: "今日", sourceIndices: [4, 6] },
+    { surface: "明日", sourceIndices: [9, 12] },
+    { surface: "未知", sourceIndices: [3, 4] },
+  ];
+  assert.deepEqual([...layout.planGroupedRubyRuns(characters, groups, 8)], [[2, 2], [9, 2]]);
+  assert.equal(layout.planGroupedRubyRuns(characters, groups, 1).size, 0);
+});
+
+test("an unreflowable group uses only the longest run, preferring the earlier one on a tie", () => {
+  const packed = new Map([[4, 7], [5, 8], [6, 9], [7, 10], [8, 17], [9, 18], [10, 19]]);
+  assert.equal(layout.chooseGroupedRubyAnchor([4, 5, 6, 7, 8, 9, 10], packed, 8), 5);
+  assert.equal(layout.chooseGroupedRubyAnchor([4, 5], packed, 8), 4);
+  assert.equal(layout.chooseGroupedRubyAnchor([4, 99, 5, 6], packed, 8), 5);
+  assert.equal(layout.chooseGroupedRubyAnchor([99], packed, 8), null);
+});

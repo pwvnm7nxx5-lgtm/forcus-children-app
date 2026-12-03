@@ -1205,6 +1205,23 @@ function formatShiftedDigitData(value, width, shift) {
   return { digits, decimalAfterIndex: -1 };
 }
 
+// A decimal point is printed content, not a background decoration.
+// SVG ink is retained even when the browser skips background graphics.
+function makeDecimalPoint(className) {
+  const ns = "http://www.w3.org/2000/svg";
+  const point = document.createElementNS(ns, "svg");
+  point.setAttribute("class", className);
+  point.setAttribute("viewBox", "0 0 10 10");
+  point.setAttribute("aria-hidden", "true");
+  const circle = document.createElementNS(ns, "circle");
+  circle.setAttribute("cx", "5");
+  circle.setAttribute("cy", "5");
+  circle.setAttribute("r", "5");
+  circle.setAttribute("fill", "currentColor");
+  point.append(circle);
+  return point;
+}
+
 function makeDigitCell(digit, showCarryBoxes, blank = false, showDecimal = false) {
   const cell = document.createElement("span");
   cell.className = "digit-cell";
@@ -1220,9 +1237,7 @@ function makeDigitCell(digit, showCarryBoxes, blank = false, showDecimal = false
     cell.append(value);
   }
   if (showDecimal) {
-    const decimal = document.createElement("span");
-    decimal.className = "formula-decimal";
-    cell.append(decimal);
+    cell.append(makeDecimalPoint("formula-decimal"));
   }
   return cell;
 }
@@ -1393,8 +1408,7 @@ function addDivisionBoardDigit(board, value, row, column, className = "") {
 }
 
 function addDivisionBoardDecimal(board, row, column, answer = false) {
-  const decimal = document.createElement("span");
-  decimal.className = `division-board-decimal${answer ? " answer-point" : ""}`;
+  const decimal = makeDecimalPoint(`division-board-decimal${answer ? " answer-point" : ""}`);
   decimal.style.gridRow = String(row);
   decimal.style.gridColumn = String(column);
   board.append(decimal);
@@ -1745,28 +1759,51 @@ function render() {
   if (!problems.length && !generationMessage) problems = selectProblems(settings);
   if (problems.length < settings.count && problems.length > 0) problems = selectProblems(settings);
   if (problems.length > settings.count) problems = problems.slice(0, settings.count);
-  els.pages.replaceChildren(renderPage("もんだい", false), renderPage("こたえ", true));
-  els.pageCount.textContent = "2枚";
-  saveState();
+  // Re-render the selected worksheet shape on every edit; a two-page
+  // question/answer fallback looks like two question pages by count alone.
+  const print = window.__printAdjustmentsGetSettings?.();
+  renderSheetPages(print?.sheetCount ?? 1, print?.includeAnswers ?? true);
 }
 
 function getShareState() {
   return { settings: getSettings(), problems };
 }
 
-function encodeState(state) {
-  const json = JSON.stringify(state);
-  const bytes = new TextEncoder().encode(json);
+function bytesToBase64(bytes) {
   let binary = "";
   bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function decodeState(value) {
+function base64ToBytes(value) {
+  const padded = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
+  return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+}
+
+async function encodeState(state) {
+  const bytes = new TextEncoder().encode(JSON.stringify(state));
+  if (typeof CompressionStream === "function") {
+    try {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"));
+      const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+      return "v2d." + bytesToBase64(compressed);
+    } catch {
+      // Fall back to the uncompressed versioned format.
+    }
+  }
+  return "v2u." + bytesToBase64(bytes);
+}
+
+async function decodeState(value) {
   try {
-    const padded = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
-    const binary = atob(padded);
-    return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))));
+    const versioned = value.startsWith("v2d.") || value.startsWith("v2u.");
+    let bytes = base64ToBytes(versioned ? value.slice(4) : value);
+    if (value.startsWith("v2d.")) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    const state = JSON.parse(new TextDecoder().decode(bytes));
+    return versioned && state?.version !== 2 ? null : state;
   } catch {
     return null;
   }
@@ -1780,13 +1817,34 @@ function saveState() {
   }
 }
 
-function loadInitialState() {
-  const encoded = window.location.hash.replace(/^#data=/, "");
-  const sharedState = encoded ? decodeState(encoded) : null;
+function showLegacyShareNotice() {
+  const notice = document.querySelector("#legacyShareNotice");
+  notice.textContent = "以前の共有URLには1枚目の問題だけが保存されています。複数枚で共有していた場合、元の2枚目以降は復元できません。";
+  notice.hidden = false;
+}
+
+async function loadInitialState() {
+  const encoded = window.location.hash.startsWith("#data=") ? window.location.hash.slice(6) : "";
+  const sharedState = encoded ? await decodeState(encoded) : null;
   if (sharedState?.settings && Array.isArray(sharedState.problems)) {
     applySettings(sharedState.settings);
-    problems = normalizeProblems(sharedState.problems, getSettings());
-    return;
+    const settings = getSettings();
+    problems = normalizeProblems(sharedState.problems, settings);
+    if (sharedState.version === 2) {
+      const sheetCount = clampNumber(sharedState.printAdjustments?.sheetCount, 1, 30, 1);
+      const extras = Array.isArray(sharedState.extraProblems) ? sharedState.extraProblems : [];
+      const sets = [problems, ...extras.slice(0, sheetCount - 1).map((set) => normalizeProblems(set, settings))];
+      if (sets.length !== sheetCount || sets.some((set) => set.length !== settings.count)) {
+        setStatus("共有URLの問題を一部読み込めませんでした。");
+      }
+      return {
+        print: { ...sharedState.printAdjustments, sheetCount },
+        first: problems,
+        sets: sets[0].length === settings.count ? sets.filter((set) => set.length === settings.count) : [],
+      };
+    }
+    showLegacyShareNotice();
+    return null;
   }
   try {
     const saved = JSON.parse(localStorage.getItem(stateStorageKey) || "null");
@@ -1795,15 +1853,25 @@ function loadInitialState() {
   } catch {
     // Ignore unavailable or malformed local storage.
   }
+  return null;
 }
 
 async function copyShareUrl() {
-  const url = `${window.location.origin}${window.location.pathname}#data=${encodeState(getShareState())}`;
+  const printAdjustments = window.__printAdjustmentsGetSettings?.() || { sheetCount: 1 };
+  const sets = ensureSheetProblemSets(printAdjustments.sheetCount);
+  const state = {
+    ...getShareState(),
+    version: 2,
+    extraProblems: sets.slice(1),
+    printAdjustments,
+  };
+  const encoded = await encodeState(state);
+  const base = window.location.origin + window.location.pathname;
   try {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(base + "#data=" + encoded);
     setStatus("共有URLをコピーしました。");
   } catch {
-    window.location.hash = `data=${encodeState(getShareState())}`;
+    window.location.hash = "data=" + encoded;
     setStatus("URL欄に共有用データを入れました。");
   }
 }
@@ -1841,12 +1909,37 @@ function bindEvents() {
   els.copyLinkBtn.addEventListener("click", copyShareUrl);
 }
 
-loadInitialState();
-syncSettingsControls();
-bindEvents();
 window.__printAdjustmentsGenerateSheets = ({ sheetCount, includeAnswers }) => {
   renderSheetPages(sheetCount, includeAnswers);
   return true;
 };
-if (!problems.length) generateProblems();
-else render();
+async function initialize() {
+  const shared = await loadInitialState();
+  syncSettingsControls();
+  bindEvents();
+  if (!shared) {
+    if (!problems.length) generateProblems();
+    else render();
+  }
+  const refreshPrint = () => {
+    if (!shared) {
+      window.__printAdjustmentsRefresh?.();
+      return;
+    }
+    // Keep the restored sets separate until the shared print controls have
+    // finished startup; their device defaults may request fewer sheets.
+    problems = shared.first;
+    sheetProblemSets = shared.sets;
+    sheetSetSignature = sheetSignature(getSettings());
+    renderSheetPages(shared.print.sheetCount, shared.print.includeAnswers !== false);
+    window.__printAdjustmentsApplySettings?.(shared.print);
+  };
+  if (typeof window.__printAdjustmentsApplySettings === "function" || document.readyState !== "loading") {
+    refreshPrint();
+  } else {
+    // The shared print script installs its hooks on document's DOMContentLoaded.
+    // Listening on window runs this after it has set up its controls.
+    window.addEventListener("DOMContentLoaded", refreshPrint, { once: true });
+  }
+}
+initialize();

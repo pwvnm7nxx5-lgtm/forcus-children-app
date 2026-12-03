@@ -24,7 +24,7 @@ test("all reading assets share the current cache key", () => {
     .map((match) => match[2]);
   assert.ok(versions.length > 1);
   assert.equal(new Set(versions).size, 1);
-  assert.equal(versions[0], "furigana-v13");
+  assert.equal(versions[0], "furigana-v14");
 });
 
 test("ruby text stays in one lane and uses fitted inline sizes", () => {

@@ -517,8 +517,6 @@ button:hover {
   bottom: 0;
   width: max(1.2mm, calc(var(--digit-size) * 0.18));
   height: max(1.2mm, calc(var(--digit-size) * 0.18));
-  border-radius: 50%;
-  background: currentColor;
   color: #425466;
   transform: translate(50%, 50%);
   pointer-events: none;
@@ -579,8 +577,6 @@ button:hover {
   place-self: end;
   width: max(1.2mm, calc(var(--division-cell-size) * 0.18));
   height: max(1.2mm, calc(var(--division-cell-size) * 0.18));
-  border-radius: 50%;
-  background: currentColor;
   color: #425466;
   transform: translate(50%, 50%);
   pointer-events: none;
