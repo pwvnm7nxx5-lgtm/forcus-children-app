@@ -335,6 +335,14 @@ textarea {
   color: #176746;
 }
 
+.annotation-blank-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+.annotation-blank-label input { width: auto; margin: 0; }
+
 .annotation-edit {
   align-items: stretch;
   flex-wrap: wrap;
@@ -931,4 +939,24 @@ button:hover {
   .print-page:last-child {
     break-after: auto;
   }
+}
+
+
+/* Use a drawn ring and a regular numeral so the worksheet does not depend
+   on the platform's Japanese font having circled digit glyphs. */
+.question-number-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.4em;
+  height: 1.4em;
+  border: 0.075em solid currentColor;
+  border-radius: 50%;
+  color: #475569;
+  font: 600 20px / 1 system-ui, sans-serif;
 }

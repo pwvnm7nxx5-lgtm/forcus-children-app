@@ -112,9 +112,10 @@
       String(annotation?.reviewReason || ""),
     ];
     const rubyFontSize = normalizeRubyFontSize(annotation?.rubyFontSize);
-    if (rubyFontSize !== null) {
+    if (rubyFontSize !== null || annotation?.hideBase === true) {
       compact.push(rubyFontSize);
     }
+    if (annotation?.hideBase === true) compact.push(1);
     return compact;
   }
 
@@ -160,6 +161,7 @@
     if (rubyFontSize !== null) {
       expanded.rubyFontSize = rubyFontSize;
     }
+    if (annotation[13] === 1) expanded.hideBase = true;
     return expanded;
   }
 

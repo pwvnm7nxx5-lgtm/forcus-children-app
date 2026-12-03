@@ -659,6 +659,7 @@ function normalizeReadingAnnotation(entry, index) {
   if (rubyFontSize !== null) {
     annotation.rubyFontSize = rubyFontSize;
   }
+  if (entry?.hideBase === true) annotation.hideBase = true;
   if (!Number.isFinite(annotation.sourceStart)) annotation.sourceStart = 0;
   if (!Number.isFinite(annotation.sourceEnd)) annotation.sourceEnd = annotation.sourceStart + Array.from(annotation.surface).length;
   annotation.sourceIndices = getAnnotationSourceIndices(annotation);
@@ -1092,6 +1093,25 @@ function renderReadingAnnotations() {
     sizeLabel.append(sizeInput);
     edit.append(sizeLabel);
 
+    if (readingState.sourceText === els.sourceText.value && isKanji(annotation.surface)) {
+      const blankLabel = document.createElement("label");
+      blankLabel.className = "annotation-blank-label";
+      const blank = document.createElement("input");
+      blank.type = "checkbox";
+      blank.className = "annotation-blank-input";
+      blank.checked = annotation.hideBase === true;
+      blank.addEventListener("change", () => {
+        if (blank.checked) annotation.hideBase = true;
+        else delete annotation.hideBase;
+        render();
+        const freshRow = Array.from(els.readingAnnotations.children)
+          .find((item) => item.dataset.annotationId === annotation.id);
+        freshRow?.querySelector(".annotation-blank-input")?.focus({ preventScroll: true });
+      });
+      blankLabel.append(blank, document.createTextNode("漢字を隠す（読み仮名は残す）"));
+      edit.append(blankLabel);
+    }
+
     const mode = document.createElement("div");
     mode.className = "annotation-mode";
     mode.setAttribute("role", "group");
@@ -1382,6 +1402,10 @@ function render() {
   const sheetCount = clampNumber(els.sheetCount.value, 1, 30, 1);
   const direction = getDirection();
   const activeAnnotations = getActiveReadingAnnotations();
+  // Keep test answers hidden even if the reading display is switched off.
+  const hiddenSourceIndices = new Set(readingState.sourceText === els.sourceText.value
+    ? readingState.annotations.filter((annotation) => annotation.hideBase === true)
+      .flatMap(getAnnotationSourceIndices) : []);
   const pageData = normalizeText(els.sourceText.value, cols, rows, activeAnnotations);
   const groupAnchors = makeGroupedRubyAnchors(pageData, activeAnnotations, rows, cols);
   const pageTotal = pageData.length;
@@ -1440,6 +1464,7 @@ function render() {
       const sourceChar = sourceCell.originalChar || char;
       cells[row * cols + visualCol] = {
         ...sourceCell,
+        char: isKanji(sourceChar) && hiddenSourceIndices.has(sourceCell.sourceIndex) ? "" : char,
         reading: els.addReadings.checked && !sourceCell.practice && isKanji(sourceChar)
           ? readingLayout.cellReadings.get(sourceCell.sourceIndex) || ""
           : "",
@@ -1501,11 +1526,11 @@ function createTextCell(char, guide = false, readingFocus = null) {
   const cell = document.createElement("div");
   cell.className = "cell text-cell";
   cell.classList.toggle("guide-cell", guide);
-  if (char && readingFocus) {
+  if (readingFocus) {
     cell.classList.add("reading-edit-link");
     cell.tabIndex = 0;
     cell.setAttribute("role", "button");
-    cell.setAttribute("aria-label", `${char}の読みを修正`);
+    cell.setAttribute("aria-label", char ? `${char}の読みを修正` : "このマスの読み仮名を修正");
     const openCorrection = () => openReadingCorrection(readingFocus);
     cell.addEventListener("click", openCorrection);
     cell.addEventListener("keydown", (event) => {
@@ -1525,8 +1550,10 @@ function createTextCell(char, guide = false, readingFocus = null) {
   }
   if (char) {
     const span = document.createElement("span");
-    span.className = "trace-char";
-    span.textContent = char;
+    const question = "①②③".indexOf(char);
+    span.className = question >= 0 ? "question-number-badge" : "trace-char";
+    span.textContent = question >= 0 ? String(question + 1) : char;
+    if (question >= 0) span.setAttribute("aria-label", char);
     cell.append(span);
   }
   return cell;
