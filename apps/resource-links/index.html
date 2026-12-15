@@ -4,64 +4,56 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>外部教材リンク</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261215-2">
   </head>
   <body>
     <div class="app-shell">
-      <aside class="controls" aria-label="外部教材リンクの検索">
-        <div class="brand">
-          <h1>外部教材リンク</h1>
-          <a class="home-link" href="../../index.html">入口に戻る</a>
-        </div>
-
-        <label class="field">
-          <span>検索</span>
-          <input id="searchInput" type="search" autocomplete="off" placeholder="プリント名・単元・サイト名で探す">
-        </label>
-
-        <div class="mode-tabs" role="tablist" aria-label="検索方法">
-          <button id="printMode" type="button" aria-pressed="true">プリントから探す</button>
+      <header class="brand">
+        <div class="brand-title"><svg class="logo" width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#156c68"/><path d="M10 7h12l5 5v17H10z" fill="#fff"/><path d="M22 7v5h5" fill="#93d6bb"/><path d="M8 13h4M8 19h4M8 25h4" fill="none" stroke="#bde7d2" stroke-width="2" stroke-linecap="round"/><path d="M15 17h8M15 21h8M15 25h5" fill="none" stroke="#156c68" stroke-width="1.6" stroke-linecap="round"/></svg><h1>外部教材リンク</h1></div>
+        <div class="mode-tabs" role="group" aria-label="検索方法">
+          <button id="printMode" type="button" aria-pressed="true">教材から探す</button>
           <button id="siteMode" type="button" aria-pressed="false">サイトから探す</button>
         </div>
+        <a class="home-link" href="../../index.html"><span data-icon="back"></span>入口に戻る</a>
+      </header>
 
-        <label class="field">
-          <span>学年</span>
-          <select id="gradeFilter">
-            <option value="all">すべて</option>
-            <option value="pre">入学前</option>
-            <option value="1">1年</option>
-            <option value="2">2年</option>
-            <option value="3">3年</option>
-            <option value="4">4年</option>
-            <option value="5">5年</option>
-            <option value="6">6年</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>教科</span>
-          <select id="subjectFilter">
-            <option value="all">すべて</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>単元</span>
-          <select id="unitFilter">
-            <option value="all">すべて</option>
-          </select>
-        </label>
-
-        <div class="toggle-row">
-          <label><input id="favoriteOnly" type="checkbox"> お気に入りだけ</label>
+      <section class="controls" aria-label="外部教材を探す">
+        <div class="search-bar">
+          <label class="search-field">
+            <span data-icon="search"></span>
+            <input id="searchInput" aria-label="検索" type="search" autocomplete="off" placeholder="教材名・単元・サイト名で探す">
+          </label>
+          <div class="choices">
+            <select id="gradeFilter" aria-label="学年">
+              <option value="all">学年</option>
+              <option value="pre">入学前</option>
+              <option value="1">1年</option>
+              <option value="2">2年</option>
+              <option value="3">3年</option>
+              <option value="4">4年</option>
+              <option value="5">5年</option>
+              <option value="6">6年</option>
+            </select>
+            <select id="subjectFilter" aria-label="教科"><option value="all">教科</option></select>
+            <select id="unitFilter" aria-label="単元"><option value="all">単元</option></select>
+          </div>
         </div>
-
-        <button id="bookmarkPanelToggle" class="bookmark-panel-toggle" type="button" aria-expanded="false" aria-controls="bookmarkPanel">ブックマーク</button>
-
+        <div class="filter-bar">
+          <div class="media" role="group" aria-label="学び方">
+            <button type="button" aria-pressed="true" data-media="all">すべて</button>
+            <button type="button" aria-pressed="false" data-media="print"><span data-icon="print"></span>印刷</button>
+            <button type="button" aria-pressed="false" data-media="web"><span data-icon="web"></span>ブラウザ<span class="wide">で学ぶ</span></button>
+            <button type="button" aria-pressed="false" data-media="video"><span data-icon="video"></span>動画</button>
+          </div>
+          <div class="tools">
+            <button type="button" id="supportOnly" aria-pressed="false"><span data-icon="support"></span>特別支援</button>
+            <label class="fav"><input id="favoriteOnly" type="checkbox"><span data-icon="star"></span>お気に入り</label>
+            <button id="bookmarkPanelToggle" class="bookmark-panel-toggle" type="button" aria-expanded="false" aria-controls="bookmarkPanel"><span data-icon="bookmark"></span>ブックマーク</button>
+          </div>
+        </div>
         <aside id="bookmarkPanel" class="bookmark-panel" aria-label="ブックマーク管理" hidden>
           <div class="bookmark-panel-head">
             <div>
-              <p class="eyebrow">Bookmark</p>
               <h2>ブックマーク</h2>
             </div>
           </div>
@@ -83,65 +75,35 @@
           </div>
         </aside>
 
-        <div class="summary">
-          <span id="resultCount">0</span>
-          <span>件を表示中</span>
+      </section>
+      <main>
+        <div class="results-head">
+          <h2 id="modeTitle">教材一覧</h2>
+          <span class="summary" role="status"><span id="resultCount">0</span>件</span>
+          <button type="button" id="resetFilters" hidden>条件をクリア</button>
+          <span class="destination"><span data-icon="open"></span>別タブで開きます</span>
         </div>
-
-        <p class="notice">検索結果は外部サイトへの入口です。プリントの利用条件や印刷範囲は各サイトで確認してください。</p>
-      </aside>
-
-      <main class="content">
-        <section class="hero" aria-label="説明">
-          <div>
-            <p class="eyebrow">Resource Links</p>
-            <h2 id="modeTitle">プリントをすばやく探す</h2>
-          </div>
-          <p id="modeDescription">外部サイト内のプリント候補を、学年・教科・単元・キーワードで絞り込めます。</p>
-        </section>
-
-        <section id="siteGrid" class="site-grid" aria-label="外部教材サイト一覧"></section>
-        <p id="emptyState" class="empty-state" hidden>条件に合うサイトはありません。</p>
+        <section id="siteGrid" class="site-grid" aria-label="教材一覧"></section>
+        <p id="emptyState" class="empty-state" hidden>該当する教材はありません。検索条件を変えてみてください。</p>
+        <p class="notice">学年は教材を探す目安です。利用条件や印刷できる範囲は、各サイトでご確認ください。</p>
       </main>
     </div>
 
-    <template id="siteCardTemplate">
+    <template id="resourceTemplate">
       <article class="site-card">
-        <div class="card-actions">
-          <button class="favorite-button" type="button"></button>
-          <button class="bookmark-button" type="button"><span class="bookmark-icon" aria-hidden="true"></span></button>
-        </div>
-        <div class="site-head">
-          <div class="site-mark" aria-hidden="true"></div>
-          <div>
-            <div class="meta-row"></div>
+        <a class="open-link" target="_blank" rel="noopener noreferrer">
+          <div class="thumb" aria-hidden="true"></div>
+          <div class="copy">
+            <div class="meta-row"><span class="format"></span><span class="target"></span></div>
             <h3></h3>
+            <p class="description"></p>
+            <div class="source"><span></span><span class="other-format"></span><span data-icon="open"></span></div>
           </div>
-        </div>
-        <p class="description"></p>
-        <div class="tag-row"></div>
-        <p class="note"></p>
-        <a class="open-link" target="_blank" rel="noopener noreferrer">外部サイトを開く</a>
-      </article>
-    </template>
-
-    <template id="printCardTemplate">
-      <article class="site-card print-card">
+        </a>
         <div class="card-actions">
-          <button class="favorite-button" type="button"></button>
-          <button class="bookmark-button" type="button"><span class="bookmark-icon" aria-hidden="true"></span></button>
+          <button class="favorite-button" type="button" data-icon="star"></button>
+          <button class="bookmark-button" type="button" data-icon="bookmark"></button>
         </div>
-        <div class="site-head">
-          <div class="site-mark print-mark" aria-hidden="true"></div>
-          <div>
-            <div class="meta-row"></div>
-            <h3></h3>
-          </div>
-        </div>
-        <p class="description"></p>
-        <div class="tag-row"></div>
-        <p class="note"></p>
-        <a class="open-link" target="_blank" rel="noopener noreferrer">プリントのページを開く</a>
       </article>
     </template>
 
@@ -158,12 +120,14 @@
       </div>
     </div>
 
-    <script src="sites.config.js"></script>
-    <script src="grade2-resources.config.js"></script>
-    <script src="grade3-resources.config.js"></script>
-    <script src="grade4-resources.config.js"></script>
-    <script src="grade5-resources.config.js"></script>
-    <script src="grade6-resources.config.js"></script>
-    <script src="app.js"></script>
+    <script src="sites.config.js?v=20261215-2"></script>
+    <script src="grade2-resources.config.js?v=20261215-2"></script>
+    <script src="grade3-resources.config.js?v=20261215-2"></script>
+    <script src="grade4-resources.config.js?v=20261215-2"></script>
+    <script src="grade5-resources.config.js?v=20261215-2"></script>
+    <script src="grade6-resources.config.js?v=20261215-2"></script>
+    <script src="extra-resources.config.js?v=20261215-2"></script>
+    <script src="resource-art.js?v=20261215-2"></script>
+    <script src="app.js?v=20261215-2"></script>
   </body>
 </html>

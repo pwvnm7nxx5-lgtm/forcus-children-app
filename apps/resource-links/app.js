@@ -28,9 +28,9 @@ const elements = {
   siteGrid: document.querySelector("#siteGrid"),
   emptyState: document.querySelector("#emptyState"),
   modeTitle: document.querySelector("#modeTitle"),
-  modeDescription: document.querySelector("#modeDescription"),
-  siteCardTemplate: document.querySelector("#siteCardTemplate"),
-  printCardTemplate: document.querySelector("#printCardTemplate"),
+  template: document.querySelector("#resourceTemplate"),
+  supportOnly: document.querySelector("#supportOnly"),
+  resetFilters: document.querySelector("#resetFilters"),
 };
 
 let mode = "prints";
@@ -41,7 +41,7 @@ let showBookmarksOnly = false;
 let chooserKey = "";
 
 function normalizeText(value) {
-  return String(value || "").trim().toLowerCase();
+  return String(value || "").normalize("NFKC").trim().toLowerCase();
 }
 
 function loadFavorites() {
@@ -137,46 +137,93 @@ function fillUnitOptions() {
   elements.unitFilter.append(...options);
 }
 
-function makeMeta(site) {
-  const meta = document.createDocumentFragment();
-
-  (site.subjects || []).slice(0, 3).forEach((subject) => {
-    const span = document.createElement("span");
-    span.className = "subject";
-    span.textContent = subject;
-    meta.append(span);
-  });
-
-  const grades = document.createElement("span");
-  grades.className = "grade";
-  grades.textContent = (site.grades || []).includes("pre")
-    ? "入学前・小学生"
-    : `小学${(site.grades || []).map(gradeLabel).join("・")}`;
-  meta.append(grades);
-
-  return meta;
+const illustrations = window.ResourceArt;
+const formatNames = { print: "印刷", web: "ブラウザ", video: "動画" };
+let format = "all";
+let supportOnly = false;
+const summaries = {
+  "print-kids-clock-read": ["時計の読み方", "時刻を読む（補助数字あり）"],
+  "print-kids-clock-draw": ["時計の針を書こう", "時刻に合わせて針を書く"],
+  "chibimusu-clock-youji": ["時計の読み方", "入門から順に練習する"],
+  "chibimusu-clock-time": ["時刻と時間", "何分前・何分後を考える"],
+  "chibimusu-clock-poster": ["時計のポスター", "教室に貼って確かめる"],
+  "sukiruma-number-count": ["いくつあるかな", "絵を数えて数字を書く"],
+  "sukiruma-capacity-compare": ["かさくらべ", "水の量を比べる"],
+  "chibimusu-kanji-grade1-number": ["数を表す漢字", "一・十・百などをなぞる"],
+  "chibimusu-kanji-grade1-week": ["曜日の漢字", "月・火・水などを書く"],
+  "chibimusu-kanji-grade1-body": ["人と体の漢字", "目・耳・口などを書く"],
+  "chibimusu-kanji-grade1-action": ["動きを表す漢字", "動作を表す漢字を書く"],
+  "chibimusu-kanji-grade1-state": ["様子を表す漢字", "様子を表す漢字を書く"],
+  "chibimusu-kanji-grade3": ["漢字練習・テスト", "習った漢字を確かめる"],
+  "surapuri-multiplication99-grade2": ["かけ算九九", "かけ算の意味から学ぶ"],
+  "surapuri-division-grade3": ["わり算", "同じ数ずつ分ける"],
+  "surapuri-fraction-grade3": ["はじめての分数", "等しく分けた大きさを知る"],
+  "surapuri-decimal-grade4": ["小数のしくみ", "小数の位に注目する"],
+  "sukiruma-weight-grade3": ["重さの単位", "グラムやキログラムを使う"],
+  "sukiruma-bar-graph-grade3": ["表とぼうグラフ", "数を比べて読み取る"],
+  "surapuri-shape-grade2": ["長方形と正方形", "辺や角の違いを見る"],
+  "surapuri-graph-grade2": ["グラフとひょう", "表やグラフにまとめる"],
+  "surapuri-length-meter-grade2": ["長いものの長さ", "メートルを使って表す"],
+  "sukiruma-addition-column-grade2": ["たし算の筆算", "位をそろえて計算する"],
+  "surapuri-big-number-grade3": ["大きい数のしくみ", "数のまとまりと位を学ぶ"],
+  "sukiruma-shape-grade2": ["三角形と四角形", "辺や角の数を調べる"],
+  "sukiruma-decimal-division-grade4": ["小数のわり算", "小数点の位置に気をつける"],
+  "surapuri-average-grade5": ["平均", "同じ大きさにならす"],
+  "surapuri-data-grade6": ["データの調べ方", "数の集まりを読み取る"],
+  "chibimusu-geometry-grade4": ["図形・面積", "広さを数で表す"],
+  surapuri: ["すらぷり", "算数を小さな段階に分けて学ぶ"],
+  chibimusu: ["ちびむすドリル", "漢字や時計、白地図などを探す"],
+  "print-kids": ["ぷりんときっず", "見本から基礎プリントを選ぶ"],
+  sukiruma: ["すきるまドリル", "学年や単元から復習する"],
+  tsukupri: ["つくプリ", "入力した文字を練習する"],
+  sangan: ["算願", "計算をくり返し練習する"],
+  "mugen-print": ["むげんプリント", "数を変えて何度も練習する"],
+  okadori: ["おかわりドリル", "問題と答えのセットを探す"],
+  "plus-print": ["ぷらすプリント", "入学準備や教科別に探す"],
+};
+const units = {
+  "時計": "時計の読み方を練習する", "時刻と時間": "何時何分かを考える",
+  "時こくと時間": "何時何分かを考える", "水のかさ": "水の量を単位で表す",
+  "長さ": "ものさしと単位を使う", "かけ算九九": "かけ算の式を作る",
+  "筆算": "位をそろえて計算する", "わり算の筆算": "商の立つ位を考える",
+  "小数": "小数点の位置を確かめる", "小数のかけ算": "小数点の位置を確かめる",
+  "分数": "分数とほかの数を比べる", "分数のかけ算": "分子と分母に注目する",
+  "分数のわり算": "逆数を使って計算する",
+};
+function cardCopy(item) {
+  const [title, purpose] = summaries[item.id] || [];
+  return [
+    item.shortTitle || title || item.title.replace(/^小学[1-6]年生\s*/, ""),
+    item.purpose || purpose || units[item.unit] ||
+      (/まとめ$/.test(item.unit) ? "単元を選んで復習する" : item.description),
+  ];
+}
+function gradeRange(item) {
+  const grades = item.grades || [];
+  if (!grades.length) return "";
+  if (grades.length === 1) return gradeLabel(grades[0]);
+  const first = grades[0];
+  if (grades.every((g, i) => (g === "pre" ? 0 : Number(g)) === (first === "pre" ? 0 : Number(first)) + i)) {
+    return (first === "pre" ? "入学前" : first) + "〜" + gradeLabel(grades.at(-1));
+  }
+  return grades.join("・").replace("pre", "入学前") + "年";
+}
+function mediaFor(item) {
+  return item.media || ["print"];
+}
+function supportFor(item) {
+  return item.support || /特別支援|スモールステップ|自立活動|SST|補助数字/.test([item.subject, ...(item.tags || [])].join(" "));
+}
+function supportsFilters(item, query, words) {
+  const types = mediaFor(item);
+  if (format !== "all" && !types.includes(format)) return false;
+  if (supportOnly && !supportFor(item)) return false;
+  if (!query) return true;
+  const fields = [words, ...cardCopy(item), ...types.map(x => formatNames[x]), ...(supportFor(item) ? ["特別支援"] : [])];
+  const corpus = normalizeText(fields.join(" "));
+  return query.split(/\s+/).every(q => corpus.includes(q));
 }
 
-function makePrintMeta(print) {
-  const meta = document.createDocumentFragment();
-
-  const subject = document.createElement("span");
-  subject.className = "subject";
-  subject.textContent = print.subject || "その他";
-  meta.append(subject);
-
-  const unit = document.createElement("span");
-  unit.className = "unit";
-  unit.textContent = print.unit || "単元";
-  meta.append(unit);
-
-  const grades = document.createElement("span");
-  grades.className = "grade";
-  grades.textContent = `小学${(print.grades || []).map(gradeLabel).join("・")}`;
-  meta.append(grades);
-
-  return meta;
-}
 
 function searchableText(site) {
   return [
@@ -210,7 +257,7 @@ function matchesSite(site) {
   const bookmarkMatches = !showBookmarksOnly || (bookmarkFolder ? bookmarkFolder.itemKeys.includes(favoriteId("site", site.id)) : false);
   const gradeMatches = selectedGrade === "all" || (site.grades || []).includes(selectedGrade);
   const subjectMatches = selectedSubject === "all" || (site.subjects || []).includes(selectedSubject);
-  const queryMatches = !query || normalizeText(searchableText(site)).includes(query);
+  const queryMatches = supportsFilters(site, query, searchableText(site));
   return favoriteMatches && bookmarkMatches && gradeMatches && subjectMatches && queryMatches;
 }
 
@@ -226,7 +273,7 @@ function matchesPrint(print) {
   const gradeMatches = selectedGrade === "all" || (print.grades || []).includes(selectedGrade);
   const subjectMatches = selectedSubject === "all" || print.subject === selectedSubject;
   const unitMatches = selectedUnit === "all" || print.unit === selectedUnit;
-  const queryMatches = !query || normalizeText(searchablePrintText(print)).includes(query);
+  const queryMatches = supportsFilters(print, query, searchablePrintText(print));
   return favoriteMatches && bookmarkMatches && gradeMatches && subjectMatches && unitMatches && queryMatches;
 }
 
@@ -244,92 +291,63 @@ function toggleFavorite(key) {
   render();
 }
 
-function renderSite(site) {
-  const card = elements.siteCardTemplate.content.firstElementChild.cloneNode(true);
-  const key = favoriteId("site", site.id);
-  const isFavorite = favorites.has(key);
-  const favoriteButton = card.querySelector(".favorite-button");
-  favoriteButton.textContent = isFavorite ? "★" : "☆";
-  favoriteButton.setAttribute("aria-pressed", String(isFavorite));
-  favoriteButton.setAttribute("aria-label", isFavorite ? `${site.title}をお気に入りから外す` : `${site.title}をお気に入りに追加`);
-  favoriteButton.addEventListener("click", () => toggleFavorite(key));
-  const bookmarkButton = card.querySelector(".bookmark-button");
-  const isBookmarked = itemIsBookmarked(key);
-  bookmarkButton.setAttribute("aria-pressed", String(isBookmarked));
-  bookmarkButton.setAttribute("aria-label", `${site.title}の保存先を選ぶ`);
-  bookmarkButton.addEventListener("click", (event) => {
+function renderCard(item) {
+  const isSite = mode === "sites";
+  const key = favoriteId(isSite ? "site" : "print", item.id);
+  const card = elements.template.content.firstElementChild.cloneNode(true);
+  const [title, purpose] = cardCopy(item);
+  const link = card.querySelector(".open-link");
+  const url = new URL(item.url);
+  if (!["https:", "http:"].includes(url.protocol)) throw new Error("Unsupported resource URL");
+  link.href = url.href;
+  link.title = [item.title, item.description, item.note].filter(Boolean).join("\n");
+  link.setAttribute("aria-label", [item.title, item.siteTitle, gradeRange(item), purpose, "別タブで開く"].filter(Boolean).join("、"));
+  const types = mediaFor(item);
+  const formatBadge = card.querySelector(".format");
+  const active = format === "all" ? types[0] : format;
+  formatBadge.textContent = formatNames[active];
+  const secondary = types.filter(x => x !== active);
+  card.querySelector(".other-format").textContent = secondary.length ? secondary.map(x => formatNames[x]).join("・") + "も可" : "";
+  card.querySelector(".target").textContent = [isSite ? "" : item.subject, gradeRange(item)].filter(Boolean).join("  ");
+  card.querySelector("h3").textContent = title;
+  card.querySelector(".description").textContent = purpose || "";
+  card.querySelector(".source span").textContent = item.siteTitle || url.hostname.replace(/^www\./, "");
+  illustrations.paint(card, item);
+
+  const fav = card.querySelector(".favorite-button");
+  const selected = favorites.has(key);
+  fav.setAttribute("aria-pressed", String(selected));
+  fav.title = item.title + (selected ? "をお気に入りから外す" : "をお気に入りに追加");
+  fav.setAttribute("aria-label", fav.title);
+  fav.addEventListener("click", () => toggleFavorite(key));
+  const mark = card.querySelector(".bookmark-button");
+  mark.setAttribute("aria-pressed", String(itemIsBookmarked(key)));
+  mark.title = item.title + "の保存先を選ぶ";
+  mark.setAttribute("aria-label", mark.title);
+  mark.addEventListener("click", event => {
     event.stopPropagation();
     openBookmarkChooser(key);
   });
-
-  card.querySelector(".site-mark").textContent = site.title.slice(0, 1);
-  card.querySelector(".meta-row").append(makeMeta(site));
-  card.querySelector("h3").textContent = site.title;
-  card.querySelector(".description").textContent = site.description;
-  card.querySelector(".note").textContent = site.note || "外部サイトへ移動します。";
-
-  const tags = card.querySelector(".tag-row");
-  (site.tags || []).forEach((tag) => {
-    const span = document.createElement("span");
-    span.textContent = tag;
-    tags.append(span);
-  });
-
-  const link = card.querySelector(".open-link");
-  link.href = site.url;
-  link.setAttribute("aria-label", `${site.title}を外部サイトで開く`);
-
-  return card;
-}
-
-function renderPrint(print) {
-  const card = elements.printCardTemplate.content.firstElementChild.cloneNode(true);
-  const key = favoriteId("print", print.id);
-  const isFavorite = favorites.has(key);
-  const favoriteButton = card.querySelector(".favorite-button");
-  favoriteButton.textContent = isFavorite ? "★" : "☆";
-  favoriteButton.setAttribute("aria-pressed", String(isFavorite));
-  favoriteButton.setAttribute("aria-label", isFavorite ? `${print.title}をお気に入りから外す` : `${print.title}をお気に入りに追加`);
-  favoriteButton.addEventListener("click", () => toggleFavorite(key));
-  const bookmarkButton = card.querySelector(".bookmark-button");
-  const isBookmarked = itemIsBookmarked(key);
-  bookmarkButton.setAttribute("aria-pressed", String(isBookmarked));
-  bookmarkButton.setAttribute("aria-label", `${print.title}の保存先を選ぶ`);
-  bookmarkButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-    openBookmarkChooser(key);
-  });
-
-  card.querySelector(".site-mark").textContent = print.subject ? print.subject.slice(0, 1) : "教";
-  card.querySelector(".meta-row").append(makePrintMeta(print));
-  card.querySelector("h3").textContent = print.title;
-  card.querySelector(".description").textContent = print.description;
-  card.querySelector(".note").textContent = `掲載元: ${print.siteTitle}。外部サイト側で該当プリントを確認して印刷します。`;
-
-  const tags = card.querySelector(".tag-row");
-  [print.siteTitle, ...(print.tags || [])].forEach((tag) => {
-    const span = document.createElement("span");
-    span.textContent = tag;
-    tags.append(span);
-  });
-
-  const link = card.querySelector(".open-link");
-  link.href = print.url;
-  link.setAttribute("aria-label", `${print.title}を${print.siteTitle}で開く`);
-
   return card;
 }
 
 function updateModeControls() {
-  const printMode = mode === "prints";
-  elements.printMode.setAttribute("aria-pressed", String(printMode));
-  elements.siteMode.setAttribute("aria-pressed", String(!printMode));
-  elements.unitFilter.disabled = !printMode;
-  elements.modeTitle.textContent = printMode ? "プリントをすばやく探す" : "プリントサイトをすばやく探す";
-  elements.modeDescription.textContent = printMode
-    ? "外部サイト内のプリント候補を、学年・教科・単元・キーワードで絞り込めます。"
-    : "よく使う外部教材サイトを、学年・教科・キーワードで絞り込めます。";
+  const lessons = mode === "prints";
+  elements.printMode.setAttribute("aria-pressed", String(lessons));
+  elements.siteMode.setAttribute("aria-pressed", String(!lessons));
+  elements.unitFilter.disabled = !lessons;
+  elements.modeTitle.textContent = lessons ? "教材一覧" : "サイト一覧";
+  elements.siteGrid.setAttribute("aria-label", elements.modeTitle.textContent);
+  elements.emptyState.textContent = lessons ? "条件に合う教材はありません。" : "条件に合うサイトはありません。";
+  elements.supportOnly.setAttribute("aria-pressed", String(supportOnly));
+  document.querySelectorAll("[data-media]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.media === format)));
+  elements.resetFilters.hidden = !(
+    format !== "all" || supportOnly || elements.favoriteOnly.checked || showBookmarksOnly ||
+    elements.gradeFilter.value !== "all" || elements.subjectFilter.value !== "all" ||
+    (lessons && elements.unitFilter.value !== "all") || elements.searchInput.value
+  );
 }
+
 
 function renderBookmarkFolders() {
   if (!bookmarkFolders.some((folder) => folder.id === selectedBookmarkFolderId)) {
@@ -474,16 +492,53 @@ function closeFloatingPanels(event) {
   }
 }
 
+// Put contrasting tasks first, while keeping every original entry available.
+const firstItems = [
+  "print-kids-clock-read", "chibimusu-kanji-grade1-week", "surapuri-multiplication99-grade2",
+  "surapuri-fraction-grade3", "sukiruma-weight-grade3", "sukiruma-bar-graph-grade3",
+  "surapuri-shape-grade2", "sukiruma-number-count", "sukiruma-capacity-compare",
+  "sukiruma-addition-column-grade2", "chibimusu-kanji-grade3", "surapuri-length-meter-grade2"
+];
+function priority(item) {
+  const pos = firstItems.indexOf(item.id);
+  return item.order ?? (pos < 0 ? 1000 : pos * 10);
+}
+const lessons = [...prints].sort((a, b) => priority(a) - priority(b));
 function render() {
   updateModeControls();
   renderBookmarkFolders();
-  const visibleItems = mode === "prints" ? prints.filter(matchesPrint) : sites.filter(matchesSite);
+  const visibleItems = mode === "prints" ? lessons.filter(matchesPrint) : sites.filter(matchesSite);
   elements.resultCount.textContent = String(visibleItems.length);
-  elements.siteGrid.replaceChildren(...visibleItems.map((item) => mode === "prints" ? renderPrint(item) : renderSite(item)));
+  elements.siteGrid.replaceChildren(...visibleItems.map(renderCard));
   elements.emptyState.hidden = visibleItems.length > 0;
 }
 
 function bindEvents() {
+  document.querySelectorAll("[data-media]").forEach(button => {
+    button.addEventListener("click", () => {
+      format = button.dataset.media;
+      render();
+    });
+  });
+  elements.supportOnly.addEventListener("click", () => {
+    supportOnly = !supportOnly;
+    render();
+  });
+  elements.resetFilters.addEventListener("click", () => {
+    elements.gradeFilter.value = elements.subjectFilter.value = elements.unitFilter.value = format = "all";
+    supportOnly = elements.favoriteOnly.checked = showBookmarksOnly = false;
+    elements.searchInput.value = "";
+    render();
+    elements.searchInput.focus({ preventScroll: true });
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeBookmarkChooser();
+      elements.bookmarkPanel.hidden = true;
+      elements.bookmarkPanelToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
   elements.printMode.addEventListener("click", () => {
     mode = "prints";
     render();
@@ -493,8 +548,7 @@ function bindEvents() {
     render();
   });
   [elements.searchInput, elements.gradeFilter, elements.subjectFilter, elements.unitFilter, elements.favoriteOnly].forEach((control) => {
-    control.addEventListener("input", render);
-    control.addEventListener("change", render);
+    control.addEventListener(control === elements.searchInput ? "input" : "change", render);
   });
   elements.bookmarkPanelToggle.addEventListener("click", toggleBookmarkPanel);
   elements.bookmarkFolderSelect.addEventListener("change", () => {
