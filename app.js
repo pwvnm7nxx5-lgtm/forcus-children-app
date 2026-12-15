@@ -191,7 +191,7 @@ function renderApps() {
     selectedFolder: getSelectedBookmarkFolder(),
   });
   elements.appCount.textContent = String(visibleApps.length);
-  elements.appGrid.replaceChildren(...visibleApps.map(makeAppCard));
+  elements.appGrid.replaceChildren(...cardUi.groupCards(visibleApps, makeAppCard));
   elements.emptyState.textContent = selectedGrade === "3"
     ? launcherConfig.emptyMessages.grade3
     : launcherConfig.emptyMessages.default;
