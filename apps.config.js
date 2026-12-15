@@ -83,6 +83,7 @@
     actionLabel: "かずプリントを作る",
     status: "ready",
     accent: "#0f766e",
+    hidden: true,
   },
   {
     id: "clock-print-grade1",
@@ -95,6 +96,7 @@
     actionLabel: "とけいプリントを作る",
     status: "ready",
     accent: "#2563eb",
+    hidden: true,
   },
   {
     id: "calculation-problem-set",
@@ -146,6 +148,7 @@
     actionLabel: "時刻プリントを作る",
     status: "ready",
     accent: "#2563eb",
+    hidden: true,
   },
   {
     id: "length-print-grade2",
@@ -158,6 +161,7 @@
     actionLabel: "長さプリントを作る",
     status: "ready",
     accent: "#0f766e",
+    hidden: true,
   },
   {
     id: "capacity-print-grade2",
@@ -170,6 +174,7 @@
     actionLabel: "単位変換プリントを作る",
     status: "ready",
     accent: "#0284c7",
+    hidden: true,
   },
   {
     id: "table-graph-print-grade2",
@@ -182,6 +187,7 @@
     actionLabel: "表とグラフを作る",
     status: "ready",
     accent: "#c2410c",
+    hidden: true,
   },
   {
     id: "math-print-grade3",
@@ -207,6 +213,7 @@
     actionLabel: "重さプリントを作る",
     status: "ready",
     accent: "#8b5cf6",
+    hidden: true,
   },
   {
     id: "time-print-grade3",
@@ -219,6 +226,7 @@
     actionLabel: "時刻と時間を練習する",
     status: "ready",
     accent: "#2563eb",
+    hidden: true,
   },
   {
     id: "division-print-grade3",
@@ -322,6 +330,7 @@
     actionLabel: "約数・倍数を練習する",
     status: "準備中",
     accent: "#7c3aed",
+    hidden: true,
   },
   {
     id: "rates-print-grade5",
@@ -334,6 +343,7 @@
     actionLabel: "割合・平均・速さを練習する",
     status: "準備中",
     accent: "#0284c7",
+    hidden: true,
   },
   {
     id: "ratio-print-grade6",
@@ -346,6 +356,7 @@
     actionLabel: "比を練習する",
     status: "準備中",
     accent: "#7c3aed",
+    hidden: true,
   },
   {
     id: "area-volume-print-grade6",
@@ -358,6 +369,7 @@
     actionLabel: "面積・体積を練習する",
     status: "準備中",
     accent: "#c2410c",
+    hidden: true,
   },
 ];
 
