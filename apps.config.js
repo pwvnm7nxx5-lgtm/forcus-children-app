@@ -1,5 +1,17 @@
 ﻿window.INTEGRATED_APPS = [
   {
+    id: "reading-print",
+    title: "読み取りプリント",
+    description: "１〜３文の短いお話で、読み取り・せりふ・○×・順番・手がかりの問題を作ります。",
+    category: "教材",
+    grades: ["all", "1", "2", "3", "4", "5", "6"],
+    tags: ["国語", "読解", "読み取り", "よみとり", "縦書き", "印刷"],
+    href: "apps/reading-print/index.html",
+    actionLabel: "読み取りを作る",
+    status: "ready",
+    accent: "#126c67",
+  },
+  {
     id: "picture-word-matching",
     title: "絵とことばのマッチング作成",
     description: "カラーの絵とことばを線で結ぶプリントを作成できます。ひらがなとカタカナを選べます。",

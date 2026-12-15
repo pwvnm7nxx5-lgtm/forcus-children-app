@@ -1,5 +1,10 @@
 window.UPDATE_HISTORY = [
   {
+    date: "12月15日",
+    title: "５形式から選べる「読み取りプリント」を追加",
+    isNew: true,
+  },
+  {
     date: "11月4日",
     title: "絵とことばのマッチング作成を公開",
     isNew: true,
