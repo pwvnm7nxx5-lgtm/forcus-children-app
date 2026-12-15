@@ -1742,6 +1742,7 @@ function ensureSheetProblemSets(sheetCount) {
 function renderSheetPages(sheetCount, includeAnswers) {
   const count = clampNumber(sheetCount, 1, 30, 1);
   const sets = ensureSheetProblemSets(count);
+  if (window.__calcDrawSelected?.(sets)) { saveState(); return; }
   const pages = [];
   sets.forEach((set, index) => {
     const suffix = count > 1 ? ` ${index + 1}` : "";
