@@ -50,13 +50,13 @@ with sync_playwright() as p:
  assert page.locator('.calc-pager output').inner_text()=='2 / 20'
  page.locator('#studentName').fill('見本児童');page.locator('#worksheetDate').fill('12 / 24')
  assert page.locator('#pages>.print-page[data-worksheet-visible=true] .sentence-meta').inner_text().find('見本児童')>=0
- assert page.locator('#artMode').is_disabled() and page.locator('#artMode').input_value()=='gray'
+ assert page.locator('#artMode').count()==0 and page.evaluate('window.SentencePictureWorksheet.getState().settings.artMode')=='gray'
  page.locator('#copyLinkBtn').click();shared=page.evaluate('window.sharedURL')
  assert shared and '見本児童' not in shared
  fresh=browser.new_page();fresh.goto(shared)
  assert fresh.evaluate('window.SentencePictureWorksheet.getState().sheets')==page.evaluate('window.SentencePictureWorksheet.getState().sheets')
  assert fresh.locator('#studentName').input_value()=='';fresh.close()
- page.locator('#sheetCount').select_option('1');page.locator('#studentName').fill('');page.locator('#worksheetDate').fill('');assert page.locator('#artMode').input_value()=='gray'
+ page.locator('#sheetCount').select_option('1');page.locator('#studentName').fill('');page.locator('#worksheetDate').fill('');assert page.locator('#artMode').count()==0 and page.evaluate('window.SentencePictureWorksheet.getState().settings.artMode')=='gray'
  for width,height in [(390,844),(320,700)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(100)
   assert page.evaluate('document.documentElement.scrollWidth')<=width+2
