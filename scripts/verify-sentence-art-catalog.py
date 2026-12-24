@@ -12,7 +12,7 @@ with sync_playwright() as p:
  ctx=b.new_context(viewport={'width':1280,'height':900});page=ctx.new_page()
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(base);page.evaluate('document.fonts.ready')
- records=page.evaluate("""()=>window.SentencePictureCatalog.map(({id,text,image,width,height,conflicts})=>({id,text,image,width,height,conflicts}))""")
+ records=page.evaluate("""()=>window.SentencePictureCatalog.filter(x=>!x.monochromeImage).map(({id,text,image,width,height,conflicts})=>({id,text,image,width,height,conflicts}))""")
  ids=[r['id'] for r in records];assert len(ids)==len(set(ids))==len({r['text'] for r in records})==100
  assert len({r['image'] for r in records})==100
  for r in records:
@@ -25,7 +25,7 @@ with sync_playwright() as p:
   # real navigation to a share URL from a fresh page must restore.
   page.goto('about:blank');page.goto(base+'#data='+quote(json.dumps(payload,ensure_ascii=False,separators=(',',':'))))
   page.evaluate('document.fonts.ready');page.evaluate("""Promise.all([...document.querySelectorAll('#pages img')].map(img=>img.decode()))""")
-  assert page.locator('#artMode').count()==0 and page.evaluate('window.SentencePictureWorksheet.getState().settings.artMode')=='gray'
+  assert page.locator('#artMode').input_value()==('color' if old else 'gray')
   actual=page.evaluate('window.SentencePictureWorksheet.getState().sheets')
   assert actual==payload['sheets']
  def coverage_pdf(name,groups):
@@ -78,13 +78,13 @@ with sync_playwright() as p:
   const c=window.SentencePictureCatalog,by=new Map(c.map(x=>[x.id,x])),api=window.SentencePictureWorksheet;
   let used=new Set(),checks=0;
   for(let k=2;k<=6;k++)for(let i=0;i<300;i++){
-   const s=api.createSheet(k);
+   const s=api.createSheet(k,new Set(),"mixed","legacy");
    if(!api.valid(s,k))throw Error('invalid sheet');
    for(const a of s.words)for(const z of s.words)if(a!==z&&!api.compatible(a,z))throw Error('ambiguous pair '+a+'/'+z);
    checks++;
   }
   let worst=100;
-  for(let j=0;j<50;j++){used=new Set();for(let i=0;i<20;i++)api.createSheet(6,used);worst=Math.min(worst,used.size);}
+  for(let j=0;j<50;j++){used=new Set();for(let i=0;i<20;i++)api.createSheet(6,used,"mixed","legacy");worst=Math.min(worst,used.size);}
   return {checks,worst}
  }""")
  assert generation['checks']==1500 and generation['worst']==100,generation

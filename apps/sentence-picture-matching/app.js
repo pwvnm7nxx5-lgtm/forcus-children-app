@@ -1,7 +1,12 @@
 (() => {
  'use strict';
  const $=id=>document.getElementById(id);
- const catalog=window.SentencePictureCatalog, levelCatalog=window.SentencePictureLevels;
+ const catalog=window.SentencePictureCatalog, oldLevels=window.SentencePictureLevels, newLevels=window.SentencePictureLevelsAdditions;
+ const levelCatalog={items:[...oldLevels.items,...newLevels.items]};
+ const expectedImages=oldLevels.imageCount+newLevels.imageCount;
+ const newSceneIds=new Set(newLevels.items.map(row=>row.id));
+ const expectedCounts=Object.fromEntries(['2','3','4'].map(k=>[k,oldLevels.counts[k]+newLevels.counts[k]]));
+ const expectedPrompts=Object.values(expectedCounts).reduce((a,n)=>a+n,0);
  const sceneById=new Map(catalog.map(scene=>[scene.id,scene]));
  const prompts=levelCatalog.items.flatMap(row=>{
    const scene=sceneById.get(row.id);
@@ -17,27 +22,50 @@
    }));
  });
  const entries=new Map(prompts.map(x=>[x.id,x]));
- if(catalog.length!==100||prompts.length!==190||entries.size!==190||new Set(prompts.map(x=>x.text)).size!==190)throw Error('短文教材の登録件数が一致しません。');
- const controls=['worksheetTitle','difficulty','pairCount','sheetCount','textSize'];
+ if(catalog.length!==expectedImages||sceneById.size!==expectedImages||
+    new Set(levelCatalog.items.map(row=>row.id)).size!==expectedImages||
+    prompts.length!==expectedPrompts||entries.size!==expectedPrompts||
+    new Set(prompts.map(x=>x.text)).size!==expectedPrompts||
+    Object.entries(expectedCounts).some(([k,n])=>prompts.filter(x=>x.group===k).length!==n)||
+    prompts.some(x=>x.conflicts.some(id=>!sceneById.has(id)))||
+    catalog.some(x=>newSceneIds.has(x.id)!==Boolean(x.monochromeImage)))throw Error('短文教材の登録件数が一致しません。');
+ for(const [value,label,count] of [['all','すべての絵',expectedImages],['new','カラー対応の絵',newLevels.imageCount],['legacy','従来の線画',oldLevels.imageCount]]){
+   $('artSource').querySelector('option[value="'+value+'"]').textContent=label+'（'+count+'種類）';
+ }
+ const controls=['worksheetTitle','artSource','difficulty','pairCount','sheetCount','textSize','artMode'];
  for(let i=1;i<=20;i++) $('sheetCount').add(new Option(i+'枚',String(i)));
- const defaults={worksheetTitle:'どの え かな？',difficulty:'mixed',pairCount:'4',sheetCount:'1',textSize:'normal',artMode:'gray'};
+ const defaults={worksheetTitle:'どの え かな？',artSource:'all',difficulty:'mixed',pairCount:'4',sheetCount:'1',textSize:'normal',artMode:'gray'};
  let sheets=[],currentSignature='',catalogMode='';
  const num=(n,min,max,value)=>Number.isInteger(+n)&&+n>=min&&+n<=max?+n:value;
  const difficulty=()=>['2','3','4','mixed'].includes($('difficulty').value)?$('difficulty').value:'mixed';
- // Keep the v1 artMode field in shared/saved data, but no longer expose a
- // one-option setting. Color from older shares intentionally becomes gray.
- const settings=()=>({...Object.fromEntries(controls.map(id=>[id,$(id).value])),artMode:defaults.artMode});
- const signature=()=>String($('pairCount').value)+'|'+difficulty();
+ // Only image presentation changes; the worksheet ids and stored order do not.
+ // Old shares lacking a mode preserve their historical monochrome default.
+ const artSource=()=>['all','new','legacy'].includes($('artSource').value)?$('artSource').value:'all';
+ const artMode=()=>artSource()!=='legacy'&&$('artMode').value==='color'?'color':'gray';
+ const settings=()=>Object.fromEntries(controls.map(id=>[id,$(id).value]));
+ const signature=()=>String($('pairCount').value)+'|'+difficulty()+'|'+artSource();
  function make(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!=null) node.textContent=text;return node;}
  function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
- const pool=level=>level==='mixed'?prompts:prompts.filter(x=>x.group===level);
+ const matchesSource=(p,source)=>source==='all'||(source==='new'?newSceneIds.has(p.sceneId):!newSceneIds.has(p.sceneId));
+ const pool=(level,source='all')=>prompts.filter(x=>(level==='mixed'||x.group===level)&&matchesSource(x,source));
+ function syncArtSettings(){
+   const source=artSource(), legacy=source==='legacy';
+   // Selecting an exclusively monochrome source makes color controls irrelevant.
+   if(legacy)$('artMode').value='gray';
+   $('artMode').disabled=legacy;$('artModeRow').hidden=legacy;
+   $('artModeHelp').hidden=legacy;$('legacyArtHelp').hidden=!legacy;
+   $('artModeHelp').textContent=source==='new'?'同じ問題をカラー・白黒で印刷できます。':'新しい絵はカラーで印刷できます。従来の線画は白黒のままです。';
+   for(const [value,label] of [['mixed','混ぜて出題'],['2','2文節'],['3','3文節'],['4','4文節以上']]){
+     $('difficulty').querySelector('option[value="'+value+'"]').textContent=label+'（'+pool(value,source).length+'題）';
+   }
+ }
  const conflict=(a,b)=>a.sceneId===b.sceneId||a.text===b.text||a.conflicts.includes(b.sceneId)||b.conflicts.includes(a.sceneId);
- function createSheet(pairs,used=new Set(),level=difficulty()){
+ function createSheet(pairs,used=new Set(),level=difficulty(),source=artSource()){
    // Match v97: choose at most one text per scene, and avoid semantic conflicts.
    // Backtracking guarantees that a hard-to-combine six-picture choice does
    // not fail just because the first shuffled candidates conflict.
    const unique=new Map();
-   for(const item of shuffle(pool(level)))if(!unique.has(item.sceneId))unique.set(item.sceneId,item);
+   for(const item of shuffle(pool(level,source)))if(!unique.has(item.sceneId))unique.set(item.sceneId,item);
    const all=[...unique.values()];
    const candidates=shuffle(all.filter(x=>!used.has(x.sceneId))).concat(shuffle(all.filter(x=>used.has(x.sceneId))));
    const selected=[];
@@ -57,10 +85,10 @@
    const ids=selected.map(x=>x.id);
    return {pictures:shuffle(ids),words:ids};
  }
- function valid(s,pairs,level='mixed'){
+ function valid(s,pairs,level='mixed',source='all'){
    return Boolean(s&&Array.isArray(s.pictures)&&Array.isArray(s.words)&&s.pictures.length===pairs&&s.words.length===pairs
      &&new Set(s.words).size===pairs&&new Set(s.pictures).size===pairs
-     &&s.words.every(id=>entries.has(id)&&s.pictures.includes(id)&&(level==='mixed'||entries.get(id).group===level))
+     &&s.words.every(id=>entries.has(id)&&s.pictures.includes(id)&&(level==='mixed'||entries.get(id).group===level)&&matchesSource(entries.get(id),source))
      &&new Set(s.words.map(id=>entries.get(id).sceneId)).size===pairs);
  }
  function setSetting(id,value){
@@ -74,9 +102,11 @@
    const incoming=data.settings;
    if(!incoming||typeof incoming!=='object')return false;
    $('difficulty').value='mixed'; // no difficulty in old saved data
-   controls.forEach(id=>setSetting(id,incoming[id]));
+   $('artSource').value=defaults.artSource;
+   $('artMode').value=defaults.artMode; // v1 shares may omit the art mode
+   controls.forEach(id=>setSetting(id,incoming[id]));syncArtSettings();
    const pairs=num($('pairCount').value,2,6,4);currentSignature=signature();
-   sheets=Array.isArray(data.sheets)?data.sheets.slice(0,20).filter(s=>valid(s,pairs,difficulty())):[];
+   sheets=Array.isArray(data.sheets)?data.sheets.slice(0,20).filter(s=>valid(s,pairs,difficulty(),artSource())):[];
 
    $('includeAnswers').checked=data.includeAnswers!==false;return true;
  }
@@ -99,7 +129,9 @@
  }
  function appendArt(node,id,lazy=false){
    const item=entries.get(id).scene, img=make('img','sentence-illustration');
-   img.src=item.image;img.alt='';img.width=item.width;img.height=item.height;
+   img.src=artMode()==='color'?item.image:(item.monochromeImage||item.image);
+   img.alt='';img.width=item.width;img.height=item.height;
+   img.dataset.artMode=artMode();img.dataset.hasColor=String(Boolean(item.monochromeImage));
    img.setAttribute('aria-hidden','true');img.loading=lazy?'lazy':'eager';
    node.append(img);
  }
@@ -154,10 +186,11 @@
    }
  }
  function renderCatalog(){
-   const level=difficulty(), items=pool(level), sceneCount=new Set(items.map(x=>x.sceneId)).size;
+   const level=difficulty(), source=artSource(), items=pool(level,source), sceneCount=new Set(items.map(x=>x.sceneId)).size;
    $('bankCount').textContent='出題：'+items.length+'題・絵 '+sceneCount+'種類';
-   if(catalogMode===level)return;
-   catalogMode=level;
+   const galleryKey=level+'|'+source+'|'+artMode();
+   if(catalogMode===galleryKey)return;
+   catalogMode=galleryKey;
    $('catalog').replaceChildren(...items.map(item=>{
      const figure=make('figure','catalog-item'),art=make('div');
      figure.dataset.promptId=item.id;
@@ -165,6 +198,7 @@
    }));
  }
  function draw(){
+   syncArtSettings();
    $('pages').replaceChildren(...ensure().flatMap((s,i)=>[page(s,i,false),page(s,i,true)]));
    fitPages();renderCatalog();save();
    document.fonts.ready.then(()=>{fitPages();window.dispatchEvent(new Event('print-adjustments:applied'));});
@@ -193,7 +227,7 @@
  restore();document.body.dataset.worksheetPrintKeys=String($('includeAnswers').checked);draw();
  window.SentencePictureWorksheet={
    getState:()=>JSON.parse(JSON.stringify(state())),createSheet,valid,
-   listPrompts:(level='mixed')=>pool(level).map(({id,sceneId,text,bunsetsu,group,conflicts})=>({id,sceneId,text,bunsetsu,group,conflicts})),
+   listPrompts:(level='mixed',source='all')=>pool(level,source).map(({id,sceneId,text,bunsetsu,group,conflicts})=>({id,sceneId,text,bunsetsu,group,conflicts})),
    compatible:(a,b)=>!conflict(entries.get(a),entries.get(b))
  };
 })();
