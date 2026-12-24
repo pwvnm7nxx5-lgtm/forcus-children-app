@@ -18,13 +18,15 @@
  });
  const entries=new Map(prompts.map(x=>[x.id,x]));
  if(catalog.length!==100||prompts.length!==190||entries.size!==190||new Set(prompts.map(x=>x.text)).size!==190)throw Error('短文教材の登録件数が一致しません。');
- const controls=['worksheetTitle','difficulty','pairCount','sheetCount','textSize','artMode'];
+ const controls=['worksheetTitle','difficulty','pairCount','sheetCount','textSize'];
  for(let i=1;i<=20;i++) $('sheetCount').add(new Option(i+'枚',String(i)));
  const defaults={worksheetTitle:'どの え かな？',difficulty:'mixed',pairCount:'4',sheetCount:'1',textSize:'normal',artMode:'gray'};
  let sheets=[],currentSignature='',catalogMode='';
  const num=(n,min,max,value)=>Number.isInteger(+n)&&+n>=min&&+n<=max?+n:value;
  const difficulty=()=>['2','3','4','mixed'].includes($('difficulty').value)?$('difficulty').value:'mixed';
- const settings=()=>Object.fromEntries(controls.map(id=>[id,$(id).value]));
+ // Keep the v1 artMode field in shared/saved data, but no longer expose a
+ // one-option setting. Color from older shares intentionally becomes gray.
+ const settings=()=>({...Object.fromEntries(controls.map(id=>[id,$(id).value])),artMode:defaults.artMode});
  const signature=()=>String($('pairCount').value)+'|'+difficulty();
  function make(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!=null) node.textContent=text;return node;}
  function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}

@@ -64,7 +64,7 @@ with sync_playwright() as p:
   page.goto(url+'#data='+quote(json.dumps(payload,ensure_ascii=False,separators=(',',':'))));await_all()
   s=page.evaluate('window.SentencePictureWorksheet.getState()')
   assert s['sheets']==payload['sheets'] and s['settings']['difficulty']==level
-  assert page.locator('#artMode').is_disabled() and page.locator('#artMode').input_value()=='gray'
+  assert page.locator('#artMode').count()==0 and page.evaluate('window.SentencePictureWorksheet.getState().settings.artMode')=='gray'
   return s['sheets']
  def check_dom(sheets):
   data=page.evaluate("""()=>{

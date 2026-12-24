@@ -25,7 +25,7 @@ with sync_playwright() as p:
   # real navigation to a share URL from a fresh page must restore.
   page.goto('about:blank');page.goto(base+'#data='+quote(json.dumps(payload,ensure_ascii=False,separators=(',',':'))))
   page.evaluate('document.fonts.ready');page.evaluate("""Promise.all([...document.querySelectorAll('#pages img')].map(img=>img.decode()))""")
-  assert page.locator('#artMode').is_disabled() and page.locator('#artMode').input_value()=='gray'
+  assert page.locator('#artMode').count()==0 and page.evaluate('window.SentencePictureWorksheet.getState().settings.artMode')=='gray'
   actual=page.evaluate('window.SentencePictureWorksheet.getState().sheets')
   assert actual==payload['sheets']
  def coverage_pdf(name,groups):
