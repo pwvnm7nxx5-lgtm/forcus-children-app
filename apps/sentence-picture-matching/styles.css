@@ -1,0 +1,38 @@
+@import url("../grade1-common.css");
+:root{--accent:#126c67;--answer:#b32636}
+*{box-sizing:border-box}
+body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
+.explain{font-size:13px;line-height:1.65;color:#526779;margin:8px 0 14px}
+.paper-information p{font-size:13px;color:#526779}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;max-height:400px;overflow:auto}
+.catalog-item{border:1px solid #e0e6e9;border-radius:7px;margin:0;padding:6px;font-size:12px;text-align:center}
+.catalog-item svg{display:block;width:100%;height:auto}
+.print-page{width:210mm;height:297mm;min-height:297mm;background:white;padding:12mm 14mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden;color:#222;box-sizing:border-box;font-family:"UD デジタル 教科書体 NK-R","BIZ UDPGothic","Yu Gothic",Meiryo,sans-serif}
+.sentence-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #555;padding-bottom:3mm;gap:4mm;min-height:20mm;flex:none}
+.sentence-header h2{font-size:7mm;line-height:1.25;margin:0;max-width:115mm;overflow-wrap:anywhere;font-weight:600}
+.sentence-meta{width:64mm;min-width:64mm;font-size:3.8mm;line-height:1.6}
+.sentence-meta p{border-bottom:.3mm solid #555;margin:1mm 0;min-height:7mm;overflow-wrap:anywhere}
+.sentence-meta span{padding-left:2mm}
+.sentence-instruction{font-size:5.4mm;line-height:1.55;margin:1mm 0 0}
+.sentence-pictures{display:flex;flex-wrap:wrap;justify-content:center;gap:3mm;flex:none}
+.sentence-card{height:var(--picture-height);width:calc((100% - (var(--columns) - 1)*3mm)/var(--columns));border:.4mm solid #555;display:flex;flex-direction:column;overflow:hidden;margin:0;min-width:0}
+.sentence-card .number-space{height:13mm;flex:none;border-bottom:.3mm solid #555;display:grid;place-items:center;font-size:9mm;font-weight:600;line-height:1}
+.answer-page .number-space{color:var(--answer)}
+.sentence-card .artwork{flex:1;min-height:0;padding:2.2mm;display:grid;place-items:center}
+.sentence-card svg{display:block;max-width:100%;width:100%;height:100%;max-height:100%}
+.gray-art .artwork svg{filter:grayscale(1)}
+.sentence-words{display:grid;grid-template-columns:repeat(var(--word-columns),minmax(0,1fr));column-gap:5mm;row-gap:5mm;border-top:.45mm solid #555;padding-top:5mm;list-style:none;margin:1mm 0 0;flex:none}
+.sentence-word{display:flex;align-items:center;gap:3mm;font-size:var(--word-font);line-height:1.35;min-height:14mm;font-weight:500;min-width:0;overflow-wrap:normal;word-break:normal}
+.sentence-word .word-number{display:grid;width:11mm;height:11mm;border:.35mm solid #555;place-items:center;flex:none;font:600 6.5mm/1 "Yu Gothic",Meiryo,sans-serif}
+.sentence-footer{margin-top:auto;display:flex;justify-content:space-between;font-size:3.3mm;color:#555}
+.answer-page .sentence-footer{color:var(--answer)}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{background:#fff!important}
+ .controls,.calc-only,.calc-frame{display:none!important}
+ .app-shell,.preview-wrap,.pages{padding:0!important;margin:0!important;display:block!important;overflow:visible!important}
+ .print-page{margin:0!important;transform:none!important;box-shadow:none;break-after:page;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .print-page:last-child{break-after:auto}
+ body[data-worksheet-print-keys="false"] .answer-page{display:none!important}
+ body[data-worksheet-print-keys="false"] .print-page:nth-last-child(2){break-after:auto}
+}
