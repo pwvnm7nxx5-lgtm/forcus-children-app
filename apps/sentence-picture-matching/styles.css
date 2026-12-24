@@ -43,3 +43,6 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
    Absolutely constrain both image dimensions inside the old artwork space. */
 .sentence-card .artwork{position:relative;display:block}
 .sentence-card .artwork img{position:absolute;inset:2.2mm;width:calc(100% - 4.4mm);height:calc(100% - 4.4mm);max-width:none;max-height:none;object-fit:contain}
+
+/* Keep long instructions and footer out of flex shrink calculations. */
+.sentence-instruction,.sentence-footer{flex:none}

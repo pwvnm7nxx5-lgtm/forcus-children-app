@@ -7,6 +7,7 @@ window.LauncherCardUi = (() => {
     'reading-print': ['国語', '文章を読む', '1〜3文の短いお話', '#04746b', '#dcf3ef'],
     'kanji-print': ['国語', '文字をなぞる', '読み仮名つきの練習', '#147360', '#e0f1e6'],
     'picture-word-matching': ['国語', '絵とことばを結ぶ', 'ひらがな・カタカナ', '#996019', '#fdf0d9'],
+    'sentence-picture-matching': ['その他', '絵と文を合わせる', '文節数を選べる190題', '#147360', '#e0f1e6'],
     'dot-copy-print': ['その他', '見本を写す', '点と点を結ぶ練習', '#9a5524', '#f9eadd'],
     'renrakucho': ['その他', '連絡を書く', '連絡帳に合わせた薄い見本', '#30658f', '#e1eff5']
   };
@@ -58,6 +59,16 @@ window.LauncherCardUi = (() => {
     } else if (id === 'picture-word-matching') {
       art = '<path d="M31 28C16 22 17 42 24 48Q28 52 32 50Q41 53 44 38Q46 24 34 28Z" fill="#df5d4d"/>'+path('M31 30q1-7 5-9','#755432',1.8)+'<path d="M32 26q-8 1-8-8 8 0 8 8Z" fill="#688f49"/>'+path('M24 34q-2 3-1 6','#ffd4bb',1.8)+circle(32,88,12,'#f6a62b')+path('M22 86q1-4 4-5','#ffeab3',1.8)+'<path d="M31 77q-2-8 11-8-2 9-11 8Z" fill="#5c9144"/>';
       art += path('M48 37L66 89','#916532',1.8)+[37,89].map(y => circle(48,y,2.1,dark)+circle(66,y,2.1,dark)).join('')+label(87,41,'みかん',11)+label(87,93,'りんご',11);
+    } else if (id === 'sentence-picture-matching') {
+      art = rect(20,18,40,52,'#fff',1,'#9fb4b6')+rect(64,18,40,52,'#fff',1,'#9fb4b6')
+        +path('M20 29h40M64 29h40','#9fb4b6',1)
+        +'<image href="data:image/webp;base64,UklGRtoDAABXRUJQVlA4IM4DAAAQFACdASpOADMAPoE6lkglI6IhKbVckKAQCWkAE9f4x2qnLbkUtTbtRkHiS0ps6z/h+PH83/yXsEfrL1mf2Q9nv9ij0657bGMIaNPWzMISAM6cQ4hsfE/Yi4A268zdXvEXOLXKumbNfy4OD3QoTRc/ksbBPTC8Wy4hAlvXgWnQhe4fazydK/ptWy0G67fA7WXne3EG/+XsOKoWxvf2/wbM8weZCIQFUcAAAP7+wqAleGw0/wGBeYjsdmqZivJnwJb46jCOFdqLWQ6ULDD51MqXr/tD2Za+U0uSRH658l/0L4bQo5KXOWNOs48SGN5IK4ZjGzsIyzl33FEvohCe6E4x4tJcZV8XViP7dEvgPXzeq8KLIGe3EPX1C0Ae+hLfsJ239b3pLOWNOx/kqhEYXabuDhQb6jfp/EmcEFC/ykwzkAscTRwh2nt56KcbXn+yUjr3WwoK6Ck6N+iff6Vj8teAlrz4bn2L9Yv3y0iwnxtp7TZS8mDcTqADSier/6UM7KSwvvFrMPB/2hN5PMxRiTGoUfST0zZEckPebr1K+FJaG7R8fWwl6QWpXL3N9BX9iZAbZXP/sQ4jxFX7doutoXog/k25MhMxjT8TQvgBAHCe8G+6BowY42596YbYzlZHpo18+GD8b9OCO95GZy4vZcYTBuPhBK4+DEG1xeGaBGh9jfHySRrbu7/bTgy/hHIKrTzeAA2k3Ld8jmGZYhH+iqu6FA969+Xl/ZnH8HWnIiQw2KpR8rK8TnHda4SmMhD2TUSYud1fEv3giEBxOajFx2EPB9/qM3FXkLiJUJtEz/Ys9+pPN5MOo3Fra7LPnOpiU5mv3Gb3MZWjv1RUmGmD1eHs7NLUq8K4IpRVqC6kIs8f8IO6evumqD9yzIjmp4xzFNnxmypnbnOPWekB7w7fVsoyD2OpfpCn46QnKyHvzr9lxvbirDmMkCYvKPIi9TETJ2zD90EUMbcPboJ+Dm3DuwqBGHhwWcSRrWfOrIj2HjryeXHcEb4VleoW1DCpwZlWEkXQ1kWmfnfNkRINzR7nCo2xtdqqj4laFM5dscET+jfmcPOkNXw+wj3zqkG5+KrOfe1I/lYjVlh5WniTHmb1uF12cUOM+IVDsgvcx78UctGaCTnciPS1rvl1XQYZwPveeKxBhHwiWnLwLNgURalr5uXmB8sYJ8JtzTomfaFa13ITRRWay5ZviaK55cT0WGK9WgZw/mBBfWrilU/dqJNEW+jYCkVqw+tI5J+sfGPgXZn6XJ7KA+i2muU1In8X8f8wx9DEBJ7TFPkofhcgAAAAAA==" x="22" y="31" width="36" height="37" preserveAspectRatio="xMidYMid meet"/>'
+        +'<image href="data:image/webp;base64,UklGRnADAABXRUJQVlA4IGQDAAAQDwCdASpOACsAPoE0lkilIqIhKrZsyKAQCWkAEgT6K/iMh7f9lXtdNJjSNTRvHj9C+wTuszTn8BoB09pX2gQzEWt1+cuB/z7cH6KdJd4+b6KlEOrttkkkZm6AsvpiDT5NrP8AvmhIV3ZaL6qJYLhJguxG02NdejXRZBuVwVGe7+AA/v8yRSeKeZ7clE10kxn902sWXbzCpwlQl/aIo7zm//pDBVC2ayfh2bOMzwzHgjhbgEAXzXVFxvyX3Q267kWphlgbAcU36lbnaQH8GAWHDecR0ez4MKbSF3EgA7zsNPPx1xS/Fzw1de9HExG0r9Qs7kk3lyM5qBQIlZ6XSG3WGrwUV2eHDtC8GI+KDFEldA84Oq1+zuB/xNGOnU/ItoHRt1dhgOXAzGcFOHb8gW0Ku/1jn3QEHLQsvuIyXg5OPajzrZkNgjO4WKEEy0mHvEYdk+M/boPJRTNS3eJVAN2gpeugYWudqQ/OFcfaPsQ+0tjVez7EcPdh0PSPgz4gFm3x+8F6jj+5VeUoZROBo+wNjIZ0D/LtnWUhZwaLlxCMcwtYugU62G4OkscIK0G+n2zlCdMUs9ue352mUcWd8JFf8QQi3Q//SpmJUq7H+0IkK0k5eoJ+YR0IAMkKH70wk39La8CxVS6lI+h1EnS6xpRjKSuRi1TSa2+q+p2CvWsYklHljHDbMrVQtaNf2cKPVDz/TotZTxK3g+d9AuglZMaSPpbrOasYBFCO9L/Nuw0WSbP7h41jAuZ3FEs3Ol1F84ll6IkH+nyw1Ubahcqrx2yRdlq9fMENrnv0j1K6bIHob93t/OOX+8t6xwV6Ea2bIo+Su/wPsw1pHAgL//RruP5fjaF+0wUUWcc/90CUV+TT4E60/FgHr++dNrJQpSKl8d65LScoMpVLuVl5g4YZUwE5Y+P3IN4WdnIFihXJjpGYy1ztaDfyDV+LbjKpCg0upzGO9KvH8bpMYo56IpB5J1dUGkIw1gCHpr3PYIhoFoL33KZNMHe2D49jsFO4l3906eUIJ0oyUxB3f6X8zulpLbbDCsl8dp5vW2K4mqyWiqsyi3hR/i2gWOda0x7qR9psuf7oScHDgb+GB5KiapRW/0lnrhwO/9mRumvirUiA3oux+Csj1bsHIrR9MpPoywEgNdBUAAAA" x="66" y="31" width="36" height="37" preserveAspectRatio="xMidYMid meet"/>'
+        +path('M20 76h84','#9fb4b6',1)
+        +rect(22,81,10,10,'#fff',1,'#9fb4b6')+label(27,89,'1',8,dark)
+        +label(63,89,'ねこが ねる',8,dark,600)
+        +rect(22,99,10,10,'#fff',1,'#9fb4b6')+label(27,107,'2',8,dark)
+        +label(68,107,'いぬが はしる',8,dark,600);
     } else if (id === 'dot-copy-print') {
       sheet = rect(2,19,120,90,'white',5,'#c4d5e0');
       art = path('M62 27v74',rule,1.1,'stroke-dasharray="3 3"')+path('M12 57 32 37 52 57V91H12ZM12 57H52',ink,2.7);

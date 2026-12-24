@@ -80,7 +80,7 @@ with sync_playwright() as p:
   for(let k=2;k<=6;k++)for(let i=0;i<300;i++){
    const s=api.createSheet(k);
    if(!api.valid(s,k))throw Error('invalid sheet');
-   for(const a of s.words)for(const z of s.words)if(by.get(a).conflicts.includes(z))throw Error('ambiguous pair '+a+'/'+z);
+   for(const a of s.words)for(const z of s.words)if(a!==z&&!api.compatible(a,z))throw Error('ambiguous pair '+a+'/'+z);
    checks++;
   }
   let worst=100;
