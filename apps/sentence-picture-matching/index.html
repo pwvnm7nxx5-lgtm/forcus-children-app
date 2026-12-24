@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>絵と文のマッチング作成</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261224-art2">
+  <link rel="stylesheet" href="styles.css?v=20261224-level97">
   <link rel="stylesheet" href="../shared/calc-navigation.css?v=20261215-calc1">
   <link rel="stylesheet" href="../shared/worksheet-navigation.css?v=20261224-ui1">
 </head>
@@ -21,6 +21,7 @@
       <section class="settings-section">
         <h2>問題の設定</h2>
         <p class="explain">「だれが」「どうする」の短い文を読み、絵と対応させます。</p>
+        <label class="field"><span>文節数（難易度）</span><select id="difficulty"><option value="mixed">混ぜて出題（190題）</option><option value="2">2文節（56題）</option><option value="3">3文節（62題）</option><option value="4">4文節以上（72題）</option></select></label>
         <div class="row-fields">
           <label class="field"><span>1枚の組数</span><select id="pairCount"><option value="2">2組</option><option value="3">3組</option><option value="4" selected>4組</option><option value="5">5組</option><option value="6">6組</option></select></label>
           <label class="field"><span>問題プリントの枚数</span><select id="sheetCount"></select></label>
@@ -63,7 +64,8 @@
   <script src="art-data/g16.js?v=20261224-art2"></script>
   <script src="art-data/g17.js?v=20261224-art2"></script>
   <script src="catalog.js?v=20261224-art2"></script>
-  <script src="app.js?v=20261224-art2"></script>
+  <script src="levels.js?v=20261224-level97"></script>
+  <script src="app.js?v=20261224-level97"></script>
   <script src="../shared/worksheet-navigation.js?v=20261224-ui1"></script>
 </body>
 </html>
