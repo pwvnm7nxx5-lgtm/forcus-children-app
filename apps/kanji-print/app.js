@@ -1550,10 +1550,10 @@ function createTextCell(char, guide = false, readingFocus = null) {
   }
   if (char) {
     const span = document.createElement("span");
-    const question = "①②③".indexOf(char);
-    span.className = question >= 0 ? "question-number-badge" : "trace-char";
-    span.textContent = question >= 0 ? String(question + 1) : char;
-    if (question >= 0) span.setAttribute("aria-label", char);
+    // Circled numerals are tracing characters too: use exactly the same
+    // font, size, color, opacity and alignment as ④ and ⑤.
+    span.className = "trace-char";
+    span.textContent = char;
     cell.append(span);
   }
   return cell;

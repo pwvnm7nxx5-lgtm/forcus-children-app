@@ -941,22 +941,3 @@ button:hover {
   }
 }
 
-
-/* Use a drawn ring and a regular numeral so the worksheet does not depend
-   on the platform's Japanese font having circled digit glyphs. */
-.question-number-badge {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  display: inline-grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 1.4em;
-  height: 1.4em;
-  border: 0.075em solid currentColor;
-  border-radius: 50%;
-  color: #475569;
-  font: 600 20px / 1 system-ui, sans-serif;
-}

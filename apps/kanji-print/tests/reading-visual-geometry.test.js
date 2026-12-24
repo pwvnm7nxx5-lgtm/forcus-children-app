@@ -24,7 +24,7 @@ test("all reading assets share the current cache key", () => {
     .map((match) => match[2]);
   assert.ok(versions.length > 1);
   assert.equal(new Set(versions).size, 1);
-  assert.equal(versions[0], "furigana-v14");
+  assert.equal(versions[0], "furigana-v16");
 });
 
 test("ruby text stays in one lane and uses fitted inline sizes", () => {
@@ -50,4 +50,22 @@ test("print sheet height respects the scaled print area without hiding content",
   assert.match(page, /break-after:\s*page/u);
   assert.doesNotMatch(page, /overflow:\s*(?:hidden|clip)/u);
   assert.match(printStyles, /\.print-page:last-child\s*\{\s*break-after:\s*auto/u);
+});
+
+
+test("every circled numeral uses the standard trace character renderer", () => {
+  const vm = require("node:vm");
+  const source = app.match(/function createTextCell\(char, guide = false, readingFocus = null\) \{[\s\S]*?\n\}\n/u)?.[0];
+  assert.ok(source);
+  const element = () => ({ classList: { toggle() {}, add() {} }, children: [], append(child) { this.children.push(child); } });
+  const ctx = vm.createContext({ document: { createElement: element }, punctuation: new Set(), verticalLineMarks: new Set(), smallKana: new Set() });
+  vm.runInContext(source, ctx);
+  const glyphs = [..."⓪①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿漢あ5"];
+  for (const char of glyphs) for (const guide of [false, true]) {
+    const cell = ctx.createTextCell(char, guide);
+    assert.equal(cell.children.length, 1, char);
+    assert.equal(cell.children[0].className, "trace-char", char);
+    assert.equal(cell.children[0].textContent, char);
+  }
+  assert.doesNotMatch(styles, /question-number-badge/u);
 });
