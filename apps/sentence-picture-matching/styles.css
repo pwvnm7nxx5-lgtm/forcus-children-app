@@ -7,34 +7,44 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
 .catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;max-height:400px;overflow:auto}
 .catalog-item{border:1px solid #e0e6e9;border-radius:7px;margin:0;padding:6px;font-size:12px;text-align:center}
 .catalog-item svg,.catalog-item img{display:block;width:100%;height:100px;object-fit:contain}
-.print-page{width:210mm;height:297mm;min-height:297mm;background:white;padding:12mm 14mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden;color:#222;box-sizing:border-box;font-family:"UD デジタル 教科書体 NK-R","BIZ UDPGothic","Yu Gothic",Meiryo,sans-serif}
-.sentence-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #555;padding-bottom:3mm;gap:4mm;min-height:20mm;flex:none}
-.sentence-header h2{font-size:7mm;line-height:1.25;margin:0;max-width:115mm;overflow-wrap:anywhere;font-weight:600}
-.sentence-meta{width:64mm;min-width:64mm;font-size:3.8mm;line-height:1.6}
-.sentence-meta p{border-bottom:.3mm solid #555;margin:1mm 0;min-height:7mm;overflow-wrap:anywhere}
-.sentence-meta span{padding-left:2mm}
-.sentence-instruction{font-size:5.4mm;line-height:1.55;margin:1mm 0 0}
-.sentence-pictures{display:flex;flex-wrap:wrap;justify-content:center;gap:3mm;flex:none}
-.sentence-card{height:var(--picture-height);width:calc((100% - (var(--columns) - 1)*3mm)/var(--columns));border:.4mm solid #555;display:flex;flex-direction:column;overflow:hidden;margin:0;min-width:0}
-.sentence-card .number-space{height:13mm;flex:none;border-bottom:.3mm solid #555;display:grid;place-items:center;font-size:9mm;font-weight:600;line-height:1}
+.print-page{--paper-mm:1mm;width:calc(210 * var(--paper-mm));height:calc(297 * var(--paper-mm));min-height:calc(297 * var(--paper-mm));background:white;padding:calc(12 * var(--paper-mm)) calc(14 * var(--paper-mm));display:flex;flex-direction:column;gap:calc(4 * var(--paper-mm));overflow:hidden;color:#222;box-sizing:border-box;font-family:"UD デジタル 教科書体 NK-R","BIZ UDPGothic","Yu Gothic",Meiryo,sans-serif}
+.sentence-header{display:flex;justify-content:space-between;align-items:center;border-bottom:calc(0.2645833333 * var(--paper-mm)) solid #555;padding-bottom:calc(3 * var(--paper-mm));gap:calc(4 * var(--paper-mm));min-height:calc(20 * var(--paper-mm));flex:none}
+.sentence-header h2{font-size:calc(7 * var(--paper-mm));line-height:1.25;margin:0;max-width:calc(115 * var(--paper-mm));overflow-wrap:anywhere;font-weight:600}
+.sentence-meta{width:calc(64 * var(--paper-mm));min-width:calc(64 * var(--paper-mm));font-size:calc(3.8 * var(--paper-mm));line-height:1.6}
+.sentence-meta p{border-bottom:calc(.3 * var(--paper-mm)) solid #555;margin:calc(1 * var(--paper-mm)) 0;min-height:calc(7 * var(--paper-mm));overflow-wrap:anywhere}
+.sentence-meta span{padding-left:calc(2 * var(--paper-mm))}
+.sentence-instruction{font-size:calc(5.4 * var(--paper-mm));line-height:1.55;margin:calc(1 * var(--paper-mm)) 0 0}
+.sentence-pictures{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(3 * var(--paper-mm));flex:none}
+.sentence-card{height:calc(var(--picture-height-mm) * var(--paper-mm));width:calc((100% - (var(--columns) - 1)*calc(3 * var(--paper-mm)))/var(--columns));border:calc(.4 * var(--paper-mm)) solid #555;display:flex;flex-direction:column;overflow:hidden;margin:0;min-width:0}
+.sentence-card .number-space{height:calc(13 * var(--paper-mm));flex:none;border-bottom:calc(.3 * var(--paper-mm)) solid #555;display:grid;place-items:center;font-size:calc(9 * var(--paper-mm));font-weight:600;line-height:1}
 .answer-page .number-space{color:var(--answer)}
-.sentence-card .artwork{flex:1;min-height:0;padding:2.2mm;display:grid;place-items:center}
+.sentence-card .artwork{flex:1;min-height:0;padding:calc(2.2 * var(--paper-mm));display:grid;place-items:center}
 .sentence-card svg,.sentence-card img{display:block;max-width:100%;width:100%;height:100%;max-height:100%;object-fit:contain}
 .gray-art .artwork svg{filter:grayscale(1)}
-.sentence-words{display:grid;grid-template-columns:repeat(var(--word-columns),minmax(0,1fr));column-gap:5mm;row-gap:5mm;border-top:.45mm solid #555;padding-top:5mm;list-style:none;margin:1mm 0 0;flex:none}
-.sentence-word{display:flex;align-items:center;gap:3mm;font-size:var(--word-font);line-height:1.35;min-height:14mm;font-weight:500;min-width:0;overflow-wrap:normal;word-break:normal}
-.sentence-word .word-number{display:grid;width:11mm;height:11mm;border:.35mm solid #555;place-items:center;flex:none;font:600 6.5mm/1 "Yu Gothic",Meiryo,sans-serif}
-.sentence-footer{margin-top:auto;display:flex;justify-content:space-between;font-size:3.3mm;color:#555}
+.sentence-words{display:grid;grid-template-columns:repeat(var(--word-columns),minmax(0,1fr));column-gap:calc(5 * var(--paper-mm));row-gap:calc(5 * var(--paper-mm));border-top:calc(.45 * var(--paper-mm)) solid #555;padding-top:calc(5 * var(--paper-mm));padding-inline-start:calc(10.5833333333 * var(--paper-mm));list-style:none;margin:calc(1 * var(--paper-mm)) 0 0;flex:none}
+.sentence-word{display:flex;align-items:center;gap:calc(3 * var(--paper-mm));font-size:calc(var(--word-font-mm) * var(--paper-mm));line-height:1.35;min-height:calc(14 * var(--paper-mm));font-weight:500;min-width:0;overflow-wrap:normal;word-break:normal}
+.sentence-word .word-number{display:grid;width:calc(11 * var(--paper-mm));height:calc(11 * var(--paper-mm));border:calc(.35 * var(--paper-mm)) solid #555;place-items:center;flex:none;font:600 calc(6.5 * var(--paper-mm))/1 "Yu Gothic",Meiryo,sans-serif}
+.sentence-footer{margin-top:auto;display:flex;justify-content:space-between;font-size:calc(3.3 * var(--paper-mm));color:#555}
 .answer-page .sentence-footer{color:var(--answer)}
 @page{size:A4 portrait;margin:0}
 @media print{
- body{background:#fff!important}
+ html,body{background:#fff!important;height:auto!important;min-height:0!important}
  .controls,.calc-only,.calc-frame{display:none!important}
- .app-shell,.preview-wrap,.pages{padding:0!important;margin:0!important;display:block!important;overflow:visible!important}
- .print-page{margin:0!important;transform:none!important;box-shadow:none;break-after:page;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- .print-page:last-child{break-after:auto}
+ .app-shell,.preview-wrap,.pages{padding:0!important;margin:0!important;display:block!important;overflow:visible!important;min-height:0!important}
+ /* Print zoom and printer margins can reduce the CSS page area below A4.
+    Scale the physical worksheet unit, not just the pictures/footer, so all
+    contents remain inside a single unfragmented page. A small safety margin
+    avoids fractional-pixel pagination at the trailing edge. */
+ #pages > .print-page{
+   --paper-mm:min(1mm,calc(100vw / 210),calc((100vh - .8mm) / 297));
+   width:calc(210 * var(--paper-mm));height:calc(297 * var(--paper-mm));min-height:0;
+   margin:0!important;transform:none!important;box-shadow:none;
+   overflow:hidden;contain:layout paint;break-after:page;break-inside:avoid;
+   print-color-adjust:exact;-webkit-print-color-adjust:exact
+ }
+ #pages > .print-page:last-child{break-after:auto}
  body[data-worksheet-print-keys="false"] .answer-page{display:none!important}
- body[data-worksheet-print-keys="false"] .print-page:nth-last-child(2){break-after:auto}
+ body[data-worksheet-print-keys="false"] #pages > .print-page:nth-last-child(2){break-after:auto}
 }
 
 .sentence-word .word-text{min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:normal}
@@ -42,7 +52,7 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
    may otherwise contribute its intrinsic raster height and be clipped.
    Absolutely constrain both image dimensions inside the old artwork space. */
 .sentence-card .artwork{position:relative;display:block}
-.sentence-card .artwork img{position:absolute;inset:2.2mm;width:calc(100% - 4.4mm);height:calc(100% - 4.4mm);max-width:none;max-height:none;object-fit:contain}
+.sentence-card .artwork img{position:absolute;inset:calc(2.2 * var(--paper-mm));width:calc(100% - calc(4.4 * var(--paper-mm)));height:calc(100% - calc(4.4 * var(--paper-mm)));max-width:none;max-height:none;object-fit:contain}
 
 /* Keep long instructions and footer out of flex shrink calculations. */
 .sentence-instruction,.sentence-footer{flex:none}

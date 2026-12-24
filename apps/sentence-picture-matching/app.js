@@ -107,8 +107,8 @@
    const n=sheet.words.length,large=$('textSize').value==='large';
    const p=make('section','print-page'+(answer?' answer-page':''));
    p.dataset.sheetIndex=String(index+1);p.dataset.logicalKind=answer?'answer':'question';
-   p.style.setProperty('--columns',n<=4?2:3);p.dataset.pictureHeight=n===2?'145':n<=4?'83':'75';p.dataset.pictureRows=String(n===2?1:2);p.style.setProperty('--picture-height',p.dataset.pictureHeight+'mm');
-   p.style.setProperty('--word-columns',n===2?1:2);p.style.setProperty('--word-font',n<=2?(large?'9mm':'8mm'):(large?'7mm':'6.4mm'));
+   p.style.setProperty('--columns',n<=4?2:3);p.dataset.pictureHeight=n===2?'145':n<=4?'83':'75';p.dataset.pictureRows=String(n===2?1:2);p.style.setProperty('--picture-height-mm',p.dataset.pictureHeight);
+   p.style.setProperty('--word-columns',n===2?1:2);p.style.setProperty('--word-font-mm',n<=2?(large?'9':'8'):(large?'7':'6.4'));
    const header=make('header','sentence-header');header.append(make('h2','',$('worksheetTitle').value||defaults.worksheetTitle));
    const meta=make('div','sentence-meta');for(const [label,id] of [['なまえ','studentName'],['ひづけ','worksheetDate']]){const row=make('p','',label);row.append(make('span','',$(id).value));meta.append(row);} header.append(meta);
    const prompt=make('p','sentence-instruction','ぶんを よんで、あう えの うえに ばんごうを かきましょう。');
@@ -130,7 +130,7 @@
    for(const p of $('pages').querySelectorAll('.print-page')){
      if(!p.offsetHeight)continue;
      let height=Number(p.dataset.pictureHeight);
-     p.style.setProperty('--picture-height',height+'mm');
+     p.style.setProperty('--picture-height-mm',String(height));
      // Longer 4+ bunsetsu needs extra text height. Keep the same two-row
      // frame/number/choice layout and preserve the requested type size.
      const footer=p.querySelector('.sentence-footer'), rows=Number(p.dataset.pictureRows);
@@ -140,8 +140,9 @@
        const padding=parseFloat(getComputedStyle(p).paddingBottom);
        const overflow=(footer.getBoundingClientRect().bottom-bounds.bottom+padding*scale)/scale;
        if(overflow<=1.5)break;
-       height=Math.max(44,height-(overflow/(96/25.4)+.6)/rows);
-       p.style.setProperty('--picture-height',height+'mm');
+       const unitPx=p.offsetHeight/297;
+       height=Math.max(44,height-(overflow/unitPx+.6)/rows);
+       p.style.setProperty('--picture-height-mm',String(height));
      }
      pairedHeights.set(p.dataset.sheetIndex,Math.min(height,pairedHeights.get(p.dataset.sheetIndex)??height));
    }
@@ -149,7 +150,7 @@
    // the visible answer footer has different font metrics.
    for(const p of $('pages').querySelectorAll('.print-page')){
      const height=pairedHeights.get(p.dataset.sheetIndex);
-     if(height!=null)p.style.setProperty('--picture-height',height+'mm');
+     if(height!=null)p.style.setProperty('--picture-height-mm',String(height));
    }
  }
  function renderCatalog(){
