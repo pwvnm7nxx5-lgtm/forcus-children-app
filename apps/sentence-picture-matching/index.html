@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>絵と文のマッチング作成</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=20261224-art2">
   <link rel="stylesheet" href="../shared/calc-navigation.css?v=20261215-calc1">
   <link rel="stylesheet" href="../shared/worksheet-navigation.css?v=20261224-ui1">
 </head>
@@ -26,7 +26,7 @@
           <label class="field"><span>問題プリントの枚数</span><select id="sheetCount"></select></label>
         </div>
         <label class="field"><span>文字の大きさ</span><select id="textSize"><option value="normal">ふつう</option><option value="large">大きめ</option></select></label>
-        <label class="field"><span>イラスト</span><select id="artMode"><option value="gray">白黒</option><option value="color">カラー</option></select></label>
+        <label class="field"><span>イラスト</span><select id="artMode" disabled><option value="gray">白黒（教材用）</option></select></label>
       </section>
       <section class="settings-section paper-information">
         <h2>印刷の設定</h2>
@@ -45,8 +45,25 @@
     </aside>
     <main class="preview-wrap" aria-label="印刷プレビュー"><div id="pages" class="pages"></div></main>
   </div>
-  <script src="catalog.js?v=1"></script>
-  <script src="app.js?v=2"></script>
+  <script src="art-data/g01.js?v=20261224-art2"></script>
+  <script src="art-data/g02.js?v=20261224-art2"></script>
+  <script src="art-data/g03.js?v=20261224-art2"></script>
+  <script src="art-data/g04.js?v=20261224-art2"></script>
+  <script src="art-data/g05.js?v=20261224-art2"></script>
+  <script src="art-data/g06.js?v=20261224-art2"></script>
+  <script src="art-data/g07.js?v=20261224-art2"></script>
+  <script src="art-data/g08.js?v=20261224-art2"></script>
+  <script src="art-data/g09.js?v=20261224-art2"></script>
+  <script src="art-data/g10.js?v=20261224-art2"></script>
+  <script src="art-data/g11.js?v=20261224-art2"></script>
+  <script src="art-data/g12.js?v=20261224-art2"></script>
+  <script src="art-data/g13.js?v=20261224-art2"></script>
+  <script src="art-data/g14.js?v=20261224-art2"></script>
+  <script src="art-data/g15.js?v=20261224-art2"></script>
+  <script src="art-data/g16.js?v=20261224-art2"></script>
+  <script src="art-data/g17.js?v=20261224-art2"></script>
+  <script src="catalog.js?v=20261224-art2"></script>
+  <script src="app.js?v=20261224-art2"></script>
   <script src="../shared/worksheet-navigation.js?v=20261224-ui1"></script>
 </body>
 </html>

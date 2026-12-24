@@ -8,7 +8,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
  context=browser.new_context(viewport={'width':1280,'height':900});context.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.sharedURL=s}}});")
  page=context.new_page();errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
- page.goto(url);page.evaluate('document.fonts.ready');page.wait_for_timeout(250)
+ page.goto(url);page.evaluate('document.fonts.ready');page.wait_for_timeout(250);page.evaluate("Promise.all([...document.querySelectorAll('#pages img')].map(img=>img.decode()))")
  assert page.locator('.calc-head h1').inner_text()=='絵と文のマッチング作成'
  print('UI loaded',flush=True)
  states=[]
@@ -30,6 +30,7 @@ with sync_playwright() as p:
    page.locator('#includeAnswers').set_checked(include);page.wait_for_timeout(100)
    assert ('計2枚' if include else '1枚のみ') in page.locator('#calcTotal').inner_text()
    page.locator('.calc-mode button').nth(1).click();page.wait_for_timeout(80)
+   page.evaluate("Promise.all([...document.querySelectorAll('#pages img')].map(img=>img.decode()))")
    assert page.locator('#pages>.answer-page[data-worksheet-visible=true]').count()==1
    pdf=out/f'{pairs}組-{"問題と答え" if include else "問題のみ"}.pdf'
    page.pdf(path=str(pdf),prefer_css_page_size=True,print_background=True)
@@ -49,20 +50,20 @@ with sync_playwright() as p:
  assert page.locator('.calc-pager output').inner_text()=='2 / 20'
  page.locator('#studentName').fill('見本児童');page.locator('#worksheetDate').fill('12 / 24')
  assert page.locator('#pages>.print-page[data-worksheet-visible=true] .sentence-meta').inner_text().find('見本児童')>=0
- page.locator('#artMode').select_option('color')
+ assert page.locator('#artMode').is_disabled() and page.locator('#artMode').input_value()=='gray'
  page.locator('#copyLinkBtn').click();shared=page.evaluate('window.sharedURL')
  assert shared and '見本児童' not in shared
  fresh=browser.new_page();fresh.goto(shared)
  assert fresh.evaluate('window.SentencePictureWorksheet.getState().sheets')==page.evaluate('window.SentencePictureWorksheet.getState().sheets')
  assert fresh.locator('#studentName').input_value()=='';fresh.close()
- page.locator('#sheetCount').select_option('1');page.locator('#studentName').fill('');page.locator('#worksheetDate').fill('');page.locator('#artMode').select_option('gray')
+ page.locator('#sheetCount').select_option('1');page.locator('#studentName').fill('');page.locator('#worksheetDate').fill('');assert page.locator('#artMode').input_value()=='gray'
  for width,height in [(390,844),(320,700)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(100)
   assert page.evaluate('document.documentElement.scrollWidth')<=width+2
   if width==390:page.screenshot(path=str(out/'スマホ見本.png'))
  page.set_viewport_size({'width':1280,'height':900});page.locator('details summary').click()
  page.evaluate("""()=>{
-    document.querySelector('#catalog').style.cssText='max-height:none;display:grid;grid-template-columns:repeat(4,1fr);width:980px;background:white;position:fixed;z-index:100;left:0;top:0;align-items:start;';document.querySelectorAll('.catalog-item svg').forEach(e=>{e.style.height='112px';e.style.width='100%'});
+    document.querySelector('#catalog').style.cssText='max-height:none;display:grid;grid-template-columns:repeat(4,1fr);width:980px;background:white;position:fixed;z-index:100;left:0;top:0;align-items:start;';document.querySelectorAll('.catalog-item img').forEach(e=>{e.style.height='112px';e.style.width='100%'});
   }""");page.wait_for_timeout(100);page.locator('#catalog').screenshot(path=str(out/'イラスト全種類.png'))
  print({'counts':states,'errors':errors},flush=True)
  assert not errors

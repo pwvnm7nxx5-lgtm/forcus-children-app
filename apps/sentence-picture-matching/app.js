@@ -10,9 +10,13 @@
  function make(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!=null) node.textContent=text;return node;}
  function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
  function createSheet(pairs,used=new Set()){
-   let remaining=shuffle(catalog.map(x=>x.id).filter(id=>!used.has(id)));
-   let ids=remaining.slice(0,pairs);
-   if(ids.length<pairs) ids.push(...shuffle(catalog.map(x=>x.id).filter(id=>!ids.includes(id))).slice(0,pairs-ids.length));
+   const all=catalog.map(x=>x.id), ids=[];
+   const compatible=id=>ids.every(other=>!entries.get(id).conflicts?.includes(other)&&!entries.get(other).conflicts?.includes(id));
+   for(const id of [...shuffle(all.filter(id=>!used.has(id))),...shuffle(all.filter(id=>used.has(id)))]){
+     if(compatible(id))ids.push(id);
+     if(ids.length===pairs)break;
+   }
+   if(ids.length!==pairs)throw new Error('組数を確保できませんでした。もう一度作成してください。');
    for(const id of ids)used.add(id);
    // Draw the two orders independently. In particular, forcing a swap in
    // two-choice sheets would make every correct response 2, 1.
@@ -52,10 +56,15 @@
    while(sheets.length<count)sheets.push(createSheet(pairs,used));
    return sheets.slice(0,count);
  }
- function appendArt(node,id){node.innerHTML=entries.get(id).art;node.querySelector('svg').setAttribute('aria-hidden','true');}
+ function appendArt(node,id,lazy=false){
+   const item=entries.get(id), img=make('img','sentence-illustration');
+   img.src=item.image;img.alt='';img.width=item.width;img.height=item.height;
+   img.setAttribute('aria-hidden','true');img.loading=lazy?'lazy':'eager';
+   node.append(img);
+ }
  function page(sheet,index,answer){
    const n=sheet.words.length,large=$('textSize').value==='large';
-   const p=make('section','print-page'+(answer?' answer-page':'')+($('artMode').value==='gray'?' gray-art':''));
+   const p=make('section','print-page'+(answer?' answer-page':''));
    p.dataset.sheetIndex=String(index+1);p.dataset.logicalKind=answer?'answer':'question';
    p.style.setProperty('--columns',n<=4?2:3);p.style.setProperty('--picture-height',n===2?'145mm':n<=4?'83mm':'75mm');
    p.style.setProperty('--word-columns',n===2?1:2);p.style.setProperty('--word-font',n<=2?(large?'9mm':'8mm'):(large?'7mm':'6.4mm'));
@@ -83,7 +92,14 @@
  for(const id of [...controls,'studentName','worksheetDate'])$(id).addEventListener($(id).tagName==='SELECT'?'change':'input',draw);
  $('regenerateBtn').addEventListener('click',()=>{sheets=[];draw();status('');});
  $('includeAnswers').addEventListener('change',()=>{document.body.dataset.worksheetPrintKeys=String($('includeAnswers').checked);save();window.dispatchEvent(new Event('print-adjustments:applied'));});
- $('printBtn').addEventListener('click',()=>window.print());
+ $('printBtn').addEventListener('click',async()=>{
+   const button=$('printBtn');button.disabled=true;
+   try{
+     await Promise.all([...$('pages').querySelectorAll('img')].map(img=>img.decode()));
+     window.print();
+   }catch{status('絵を読み込めませんでした。ページを再読み込みしてください。');}
+   finally{button.disabled=false;}
+ });
  $('copyLinkBtn').addEventListener('click',async()=>{
    const encoded=encodeURIComponent(JSON.stringify({...state(),sheets:ensure()}));
    const url=location.origin+location.pathname+'#data='+encoded;
@@ -93,7 +109,7 @@
  // Retain the exact worksheet while changing zoom, print state or identity.
  window.__printAdjustmentsRefresh=()=>{};
  restore();document.body.dataset.worksheetPrintKeys=String($('includeAnswers').checked);draw();
- $('bankCount').textContent='主語と動詞（かんたん）：全'+catalog.length+'種類';
- $('catalog').replaceChildren(...catalog.map(item=>{const figure=make('figure','catalog-item');const art=make('div');appendArt(art,item.id);figure.append(art,make('figcaption','',item.text));return figure;}));
+ $('bankCount').textContent='短い文（かんたん）：全'+catalog.length+'種類';
+ $('catalog').replaceChildren(...catalog.map(item=>{const figure=make('figure','catalog-item');const art=make('div');appendArt(art,item.id,true);figure.append(art,make('figcaption','',item.text));return figure;}));
  window.SentencePictureWorksheet={getState:()=>JSON.parse(JSON.stringify(state())),createSheet,valid};
 })();
