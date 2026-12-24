@@ -6,7 +6,7 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
 .paper-information p{font-size:13px;color:#526779}
 .catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;max-height:400px;overflow:auto}
 .catalog-item{border:1px solid #e0e6e9;border-radius:7px;margin:0;padding:6px;font-size:12px;text-align:center}
-.catalog-item svg{display:block;width:100%;height:auto}
+.catalog-item svg,.catalog-item img{display:block;width:100%;height:100px;object-fit:contain}
 .print-page{width:210mm;height:297mm;min-height:297mm;background:white;padding:12mm 14mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden;color:#222;box-sizing:border-box;font-family:"UD デジタル 教科書体 NK-R","BIZ UDPGothic","Yu Gothic",Meiryo,sans-serif}
 .sentence-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #555;padding-bottom:3mm;gap:4mm;min-height:20mm;flex:none}
 .sentence-header h2{font-size:7mm;line-height:1.25;margin:0;max-width:115mm;overflow-wrap:anywhere;font-weight:600}
@@ -19,7 +19,7 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
 .sentence-card .number-space{height:13mm;flex:none;border-bottom:.3mm solid #555;display:grid;place-items:center;font-size:9mm;font-weight:600;line-height:1}
 .answer-page .number-space{color:var(--answer)}
 .sentence-card .artwork{flex:1;min-height:0;padding:2.2mm;display:grid;place-items:center}
-.sentence-card svg{display:block;max-width:100%;width:100%;height:100%;max-height:100%}
+.sentence-card svg,.sentence-card img{display:block;max-width:100%;width:100%;height:100%;max-height:100%;object-fit:contain}
 .gray-art .artwork svg{filter:grayscale(1)}
 .sentence-words{display:grid;grid-template-columns:repeat(var(--word-columns),minmax(0,1fr));column-gap:5mm;row-gap:5mm;border-top:.45mm solid #555;padding-top:5mm;list-style:none;margin:1mm 0 0;flex:none}
 .sentence-word{display:flex;align-items:center;gap:3mm;font-size:var(--word-font);line-height:1.35;min-height:14mm;font-weight:500;min-width:0;overflow-wrap:normal;word-break:normal}
@@ -36,3 +36,10 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
  body[data-worksheet-print-keys="false"] .answer-page{display:none!important}
  body[data-worksheet-print-keys="false"] .print-page:nth-last-child(2){break-after:auto}
 }
+
+.sentence-word .word-text{min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:normal}
+/* A flex cell has a known remaining height, but a percentage-sized grid item
+   may otherwise contribute its intrinsic raster height and be clipped.
+   Absolutely constrain both image dimensions inside the old artwork space. */
+.sentence-card .artwork{position:relative;display:block}
+.sentence-card .artwork img{position:absolute;inset:2.2mm;width:calc(100% - 4.4mm);height:calc(100% - 4.4mm);max-width:none;max-height:none;object-fit:contain}
