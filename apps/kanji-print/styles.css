@@ -754,7 +754,7 @@ button:hover {
 
 .ruby-text {
   position: absolute;
-  inset: 1.4mm 0.2mm;
+  inset: 1.4mm 0.5px;
   display: grid;
   place-items: center;
   color: rgba(83, 96, 108, var(--ruby-opacity));
@@ -806,7 +806,8 @@ button:hover {
 .grouped-ruby-cell.grouped-ruby-vertical {
   align-items: center;
   justify-content: center;
-  padding: 0.7mm 0.5mm;
+  /* Match the ordinary ruby lane; the border already separates the character. */
+  padding: 0.7mm 0;
   background: #fff;
 }
 
@@ -941,22 +942,3 @@ button:hover {
   }
 }
 
-
-/* Use a drawn ring and a regular numeral so the worksheet does not depend
-   on the platform's Japanese font having circled digit glyphs. */
-.question-number-badge {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  display: inline-grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 1.4em;
-  height: 1.4em;
-  border: 0.075em solid currentColor;
-  border-radius: 50%;
-  color: #475569;
-  font: 600 20px / 1 system-ui, sans-serif;
-}

@@ -1260,13 +1260,17 @@ function getRubyAvailableSize(text) {
     return { width: 0, height: 0 };
   }
   if (!container.classList.contains("grouped-ruby-cell")) {
-    const rect = text.getBoundingClientRect();
-    return { width: rect.width, height: rect.height };
+    // Use logical CSS dimensions, not the scaled on-screen bounding rectangle.
+    // This matches the unscaled measurement probe and the print layout.
+    const style = getComputedStyle(text);
+    return { width: cssPixels(style.width), height: cssPixels(style.height) };
   }
   const style = getComputedStyle(container);
   return {
-    width: container.clientWidth - cssPixels(style.paddingLeft) - cssPixels(style.paddingRight),
-    height: container.clientHeight - cssPixels(style.paddingTop) - cssPixels(style.paddingBottom),
+    width: cssPixels(style.width) - cssPixels(style.borderLeftWidth) - cssPixels(style.borderRightWidth)
+      - cssPixels(style.paddingLeft) - cssPixels(style.paddingRight),
+    height: cssPixels(style.height) - cssPixels(style.borderTopWidth) - cssPixels(style.borderBottomWidth)
+      - cssPixels(style.paddingTop) - cssPixels(style.paddingBottom),
   };
 }
 
@@ -1314,8 +1318,8 @@ function measureRubyText(text, requestedSize) {
     textOrientation: style.textOrientation,
   });
   document.body.append(probe);
-  const rect = probe.getBoundingClientRect();
-  const measured = { width: rect.width, height: rect.height };
+  const probeStyle = getComputedStyle(probe);
+  const measured = { width: cssPixels(probeStyle.width), height: cssPixels(probeStyle.height) };
   probe.remove();
   rubyMeasurementCache.set(cacheKey, measured);
   return measured;
@@ -1550,10 +1554,10 @@ function createTextCell(char, guide = false, readingFocus = null) {
   }
   if (char) {
     const span = document.createElement("span");
-    const question = "①②③".indexOf(char);
-    span.className = question >= 0 ? "question-number-badge" : "trace-char";
-    span.textContent = question >= 0 ? String(question + 1) : char;
-    if (question >= 0) span.setAttribute("aria-label", char);
+    // Circled numerals are tracing characters too: use exactly the same
+    // font, size, color, opacity and alignment as ④ and ⑤.
+    span.className = "trace-char";
+    span.textContent = char;
     cell.append(span);
   }
   return cell;
