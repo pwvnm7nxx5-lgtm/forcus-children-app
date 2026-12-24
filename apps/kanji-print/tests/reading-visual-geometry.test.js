@@ -24,7 +24,7 @@ test("all reading assets share the current cache key", () => {
     .map((match) => match[2]);
   assert.ok(versions.length > 1);
   assert.equal(new Set(versions).size, 1);
-  assert.equal(versions[0], "furigana-v16");
+  assert.equal(versions[0], "furigana-v17");
 });
 
 test("ruby text stays in one lane and uses fitted inline sizes", () => {
@@ -68,4 +68,20 @@ test("every circled numeral uses the standard trace character renderer", () => {
     assert.equal(cell.children[0].textContent, char);
   }
   assert.doesNotMatch(styles, /question-number-badge/u);
+});
+
+test("ordinary and grouped ruby fit a shared logical lane, independent of preview scaling", () => {
+  const vm = require("node:vm");
+  const first = app.indexOf("function cssPixels(value)");
+  const last = app.indexOf("function measureRubyText(text, requestedSize)");
+  assert.ok(first >= 0 && last > first);
+  const ctx = vm.createContext({ getComputedStyle: (e) => e.style });
+  vm.runInContext(app.slice(first, last), ctx);
+  const text = { style: { width:"11.6px", height:"56px" }, parentElement: { classList: { contains: () => false } }, getBoundingClientRect: () => ({width:5.8,height:28}) };
+  assert.equal(ctx.getRubyAvailableSize(text).width,11.6);
+  assert.equal(ctx.getRubyAvailableSize(text).height,56);
+  text.parentElement={classList:{contains:()=>true},style:{width:"13.6px",height:"62px",borderLeftWidth:"1px",borderRightWidth:"1px",borderTopWidth:"1px",borderBottomWidth:"1px",paddingLeft:"0px",paddingRight:"0px",paddingTop:"2px",paddingBottom:"0px"}};
+  assert.ok(Math.abs(ctx.getRubyAvailableSize(text).width-11.6)<1e-8);
+  assert.equal(ctx.getRubyAvailableSize(text).height,58);
+  assert.match(styles,/\.grouped-ruby-cell\.grouped-ruby-vertical\s*\{[^}]*padding:\s*0\.7mm 0;/u);
 });
