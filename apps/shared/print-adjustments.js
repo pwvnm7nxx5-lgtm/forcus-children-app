@@ -889,6 +889,11 @@
 
   function applySettings(settings, options = {}) {
     if (applying) return;
+    // The screen may show an answer even when it is excluded from printing.
+    // The stored settings and the separate prepareForPrint path remain unchanged.
+    if (window.__worksheetViewAnswers && !window.__worksheetPrinting && !printActive && !matchMedia("print").matches && !settings.includeAnswers) {
+      settings = { ...settings, includeAnswers: true };
+    }
     applying = true;
     try {
       syncPrintPages(settings);

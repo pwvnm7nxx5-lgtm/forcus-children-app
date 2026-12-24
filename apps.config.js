@@ -24,6 +24,18 @@
     accent: "#0d766b",
   },
   {
+    id: "sentence-picture-matching",
+    title: "絵と文のマッチング作成",
+    description: "「だれが」「どうする」の短い文を読み、合う絵に番号を書くプリントを作成できます。",
+    category: "教材",
+    grades: ["all", "1", "2", "3", "4", "5", "6"],
+    tags: ["国語", "絵", "文", "読み取り", "マッチング", "ひらがな", "印刷"],
+    href: "apps/sentence-picture-matching/index.html",
+    actionLabel: "プリントを作る",
+    status: "ready",
+    accent: "#126c67",
+  },
+  {
     id: "dot-copy-print",
     title: "点つなぎ作成",
     description: "左のお手本を見て、右の同じ点の並びに線を写すプリントを作成できます。",
