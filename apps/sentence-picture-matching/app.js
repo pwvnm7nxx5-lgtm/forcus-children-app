@@ -82,7 +82,7 @@
  function status(message){$('status').textContent=message;}
  for(const id of [...controls,'studentName','worksheetDate'])$(id).addEventListener($(id).tagName==='SELECT'?'change':'input',draw);
  $('regenerateBtn').addEventListener('click',()=>{sheets=[];draw();status('');});
- $('includeAnswers').addEventListener('change',()=>{document.body.dataset.worksheetPrintKeys=String($('includeAnswers').checked);save();});
+ $('includeAnswers').addEventListener('change',()=>{document.body.dataset.worksheetPrintKeys=String($('includeAnswers').checked);save();window.dispatchEvent(new Event('print-adjustments:applied'));});
  $('printBtn').addEventListener('click',()=>window.print());
  $('copyLinkBtn').addEventListener('click',async()=>{
    const encoded=encodeURIComponent(JSON.stringify({...state(),sheets:ensure()}));

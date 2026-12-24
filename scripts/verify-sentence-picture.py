@@ -28,6 +28,7 @@ with sync_playwright() as p:
   assert not data['overflow'] and data['bottom']<0, data
   for include in [False,True]:
    page.locator('#includeAnswers').set_checked(include);page.wait_for_timeout(100)
+   assert ('計2枚' if include else '1枚のみ') in page.locator('#calcTotal').inner_text()
    page.locator('.calc-mode button').nth(1).click();page.wait_for_timeout(80)
    assert page.locator('#pages>.answer-page[data-worksheet-visible=true]').count()==1
    pdf=out/f'{pairs}組-{"問題と答え" if include else "問題のみ"}.pdf'
