@@ -21,9 +21,9 @@ with sync_playwright() as p:
  ctx.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.sharedURL=s}}});")
  page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(url);page.evaluate('document.fonts.ready')
- records=page.evaluate('window.SentencePictureWorksheet.listPrompts()')
+ records=page.evaluate("window.SentencePictureWorksheet.listPrompts('mixed','legacy')")
  by={x['id']:x for x in records}
- scenes=page.evaluate('window.SentencePictureCatalog.map(({id,text,image,conflicts})=>({id,text,conflicts,hasArt:image.startsWith("data:image/webp;base64,")}))')
+ scenes=page.evaluate('window.SentencePictureCatalog.filter(x=>!x.monochromeImage).map(({id,text,image,conflicts})=>({id,text,conflicts,hasArt:image.startsWith("data:image/webp;base64,")}))')
  sm={s['id']:s for s in scenes}
  assert len(scenes)==len(sm)==100 and all(s['hasArt'] for s in scenes)
  assert len(records)==len(by)==len(set(r['text'] for r in records))==190
@@ -39,14 +39,14 @@ with sync_playwright() as p:
  generation=page.evaluate("""()=>{
   const api=window.SentencePictureWorksheet, result={};
   for(const level of ['2','3','4','mixed']){
-    const list=api.listPrompts(level),by=new Map(list.map(x=>[x.id,x])),count=new Set(list.map(x=>x.sceneId)).size;
+    const list=api.listPrompts(level,"legacy"),by=new Map(list.map(x=>[x.id,x])),count=new Set(list.map(x=>x.sceneId)).size;
     let trials=0,pairChecks=0,minCoverage=count;
     const check=(s,n)=>{
-      if(!api.valid(s,n,level)||new Set(s.words.map(id=>by.get(id)?.sceneId)).size!==n)throw Error('bad sheet '+level);
+      if(!api.valid(s,n,level,"legacy")||new Set(s.words.map(id=>by.get(id)?.sceneId)).size!==n)throw Error('bad sheet '+level);
       for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(!api.compatible(s.words[i],s.words[j]))throw Error('conflict '+level);pairChecks++;}
     };
-    for(let n=2;n<=6;n++)for(let i=0;i<100;i++){check(api.createSheet(n,new Set(),level),n);trials++;}
-    for(let run=0;run<30;run++){let used=new Set();for(let i=0;i<20;i++){check(api.createSheet(6,used,level),6);trials++;}minCoverage=Math.min(minCoverage,used.size);}
+    for(let n=2;n<=6;n++)for(let i=0;i<100;i++){check(api.createSheet(n,new Set(),level,"legacy"),n);trials++;}
+    for(let run=0;run<30;run++){let used=new Set();for(let i=0;i<20;i++){check(api.createSheet(6,used,level,"legacy"),6);trials++;}minCoverage=Math.min(minCoverage,used.size);}
     result[level]={trials,pairChecks,minCoverage,count};
   }
   return result;
@@ -58,13 +58,14 @@ with sync_playwright() as p:
   page.evaluate("Promise.all([...document.querySelectorAll('#pages img')].map(img=>img.decode()))")
  def share(groups,level='mixed',size='large',old=False,include=True):
   pairs=len(groups[0]);settings={'worksheetTitle':'どの え かな？','pairCount':str(pairs),'sheetCount':str(len(groups)),'textSize':size,'artMode':'color' if old else 'gray'}
-  if not old:settings['difficulty']=level
+  if not old:settings.update({'difficulty':level,'artSource':'legacy'})
   payload={'v':1,'settings':settings,'includeAnswers':include,'sheets':[{'words':w,'pictures':w[::-1]} for w in groups]}
   page.emulate_media(media='screen');page.goto('about:blank')
   page.goto(url+'#data='+quote(json.dumps(payload,ensure_ascii=False,separators=(',',':'))));await_all()
   s=page.evaluate('window.SentencePictureWorksheet.getState()')
   assert s['sheets']==payload['sheets'] and s['settings']['difficulty']==level
-  assert page.locator('#artMode').count()==0 and page.evaluate('window.SentencePictureWorksheet.getState().settings.artMode')=='gray'
+  assert page.locator('#artMode').input_value()==('color' if old else 'gray')
+  assert page.locator('#artSource').input_value()==('all' if old else 'legacy')
   return s['sheets']
  def check_dom(sheets):
   data=page.evaluate("""()=>{
@@ -132,7 +133,7 @@ with sync_playwright() as p:
  # Navigation from actual controls, maximum 6 pairs × 20 sheets.
  for level in levels:
   page.goto('about:blank');page.goto(url)
-  page.locator('#difficulty').select_option(level);page.locator('#pairCount').select_option('6')
+  page.locator('#artSource').select_option('legacy');page.locator('#difficulty').select_option(level);page.locator('#pairCount').select_option('6')
   page.locator('#sheetCount').select_option('20');page.locator('#textSize').select_option('large');await_all()
   assert page.locator('#catalog figure').count()==levels[level]
   s=page.evaluate('window.SentencePictureWorksheet.getState().sheets')

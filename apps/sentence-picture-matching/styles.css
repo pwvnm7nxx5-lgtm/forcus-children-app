@@ -56,3 +56,6 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
 
 /* Keep long instructions and footer out of flex shrink calculations. */
 .sentence-instruction,.sentence-footer{flex:none}
+
+/* A monochrome-only source has no meaningful print color setting. */
+#artModeRow[hidden],#artModeHelp[hidden],#legacyArtHelp[hidden]{display:none!important}
