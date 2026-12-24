@@ -332,6 +332,7 @@
   $("print").onclick=()=>{ printPages(); window.print(); };
   window.addEventListener("beforeprint",()=>{ if (!$("printed").childElementCount) printPages(); });
   window.addEventListener("afterprint",()=>{ $("printed").replaceChildren(); scale(); });
+  window.addEventListener("worksheet-reading-zoom",scale);
   const observer=new ResizeObserver(scale);
   observer.observe(document.querySelector(".canvas"));
   formatMode();

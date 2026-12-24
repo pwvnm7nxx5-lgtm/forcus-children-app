@@ -1,0 +1,59 @@
+/* Screen adapters for the shared calculation worksheet shell. Never restyle paper for print. */
+@media screen {
+  .worksheet-ui *, .worksheet-reading .calc-head *, .worksheet-links .calc-head * {box-sizing:border-box}
+  .worksheet-ui .app-shell {display:grid; margin:0; width:100%; max-width:none; padding:0;gap:0}
+  .worksheet-ui .calc-head,.worksheet-reading .calc-head,.worksheet-links .calc-head {font-family:"Yu Gothic",Meiryo,system-ui,sans-serif;color:#19354a;}
+  .worksheet-ui .calc-actions .worksheet-print-action,.worksheet-reading .calc-actions .worksheet-print-action {background:#126c67;color:white;border:1px solid #126c67}
+  .worksheet-ui .calc-head button,.worksheet-ui .calc-bar button,.worksheet-ui .calc-side button {width:auto;border-radius:8px}
+  .worksheet-ui .controls {background:white;max-width:none;display:block;margin:0;border-radius:0;border-left:0;border-top:0;box-shadow:none;font-family:"Yu Gothic",Meiryo,system-ui,sans-serif}
+  .worksheet-ui .controls [hidden],.worksheet-links [hidden] {display:none!important}
+  .worksheet-ui .row-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .worksheet-ui .row-fields.worksheet-one-field{grid-template-columns:1fr}
+  .worksheet-ui .row-fields:empty,.worksheet-ui .worksheet-identity:empty,.worksheet-ui .actions:empty,.worksheet-ui .check-row:empty {display:none}
+  .worksheet-ui .calc-only,.worksheet-ui .calc-side {font-family:"Yu Gothic",Meiryo,system-ui,sans-serif}
+  .worksheet-ui .field, .worksheet-ui .field input,.worksheet-ui .field select {min-width:0}
+  .worksheet-ui .preview-wrap,.worksheet-reading .workspace {align-items:stretch;justify-content:flex-start;background:#edf3f5}
+  .worksheet-ui .calc-notice:empty{display:none}
+  .worksheet-ui #pages {height:auto!important;width:max-content;max-width:none;align-items:start;justify-content:start;position:relative;}
+  .worksheet-ui #pages > .print-page {grid-area:1/1; align-self:start;justify-self:start;}
+  /* Inactive sheets have the same geometry as visible ones for the original
+     page-fit and diagram routines. These attributes have NO effect in print. */
+  .worksheet-ui #pages > [data-worksheet-visible="false"] {visibility:hidden!important;pointer-events:none!important;}
+  .worksheet-ui #pages > [data-worksheet-visible="true"] {z-index:1;}
+  .worksheet-ui .calc-summary #calcTotal {margin-left:auto}
+  .worksheet-ui .calc-bar .worksheet-view-label {font-size:14px;}
+  .worksheet-ui .calc-head .home-link {width:auto;min-width:0}
+  .worksheet-ui .controls .field span {line-height:1.4}
+  .worksheet-reading .canvas {max-width:100%;overflow:auto}
+  .worksheet-reading #window {max-width:none}
+  .worksheet-reading .settings {min-height:0}
+  .worksheet-reading .summary > :last-child:not(#total){display:none}
+  .worksheet-links .calc-head{display:flex;justify-content:space-between;align-items:center;background:white;min-height:72px;padding:14px 26px;border-bottom:1px solid #d9e4e9}
+  .worksheet-links .calc-brand{display:flex;align-items:center}
+  .worksheet-links .calc-brand h1{margin:0;font-size:21px}
+  .worksheet-links .calc-head .home-link{padding-right:16px;margin-right:16px;color:#526779;border-right:1px solid #cedbe1;text-decoration:none}
+  @media(max-width:800px){
+    .worksheet-ui .app-shell{display:flex}
+    .worksheet-ui .controls{max-width:690px;margin:auto;}
+    .worksheet-ui .calc-side:has(>.calc-jump:only-child),.worksheet-reading .calc-side{display:flex;justify-content:flex-end}
+    .worksheet-reading .app-shell {display:flex;flex-direction:column}
+    .worksheet-links .calc-head{flex-wrap:wrap;gap:8px;padding:12px}
+  }
+  @media(min-width:801px){
+    .worksheet-ui .calc-side:has(>.calc-jump:only-child),.worksheet-reading .calc-side{display:none}
+  }
+}
+
+@media screen {
+  .worksheet-ui .calc-bar .calc-pager button {width:37px;min-width:34px}
+}
+@media print {
+  body[data-worksheet-print-keys="false"] #pages > .answer-page { display:none!important; }
+}
+@media screen and (max-width:800px) {
+  .worksheet-ui .calc-brand, .worksheet-reading .calc-brand {min-width:0;gap:3px}
+  .worksheet-ui .calc-brand h1,.worksheet-reading .calc-brand h1 {min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:clamp(14px,4vw,17px);line-height:1.2}
+  .worksheet-ui .calc-brand .home-link,.worksheet-reading .calc-brand .home-link,.worksheet-ui .calc-brand .calc-jump,.worksheet-reading .calc-brand .calc-jump {flex:none;white-space:nowrap}
+}
+
+body[data-preparing-worksheet] .calc-only,body[data-preparing-worksheet] .calc-frame {display:none!important}

@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2年生 表とグラフ</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../shared/calc-navigation.css?v=20261215-calc1">
+  <link rel="stylesheet" href="../shared/worksheet-navigation.css?v=20261224-ui1">
 </head>
-<body>
+<body data-worksheet-screen="paper">
   <div class="app-shell">
     <aside class="controls" aria-label="プリント設定">
       <div class="brand"><h1>2年生 表とグラフ</h1><div class="brand-actions"><a class="home-link" href="../../index.html">入口に戻る</a><span id="pageCount">2枚</span></div></div>
@@ -22,6 +24,7 @@
   <template id="pageTemplate"><section class="print-page"><header class="sheet-header"><div class="name-line">なまえ <span class="value" data-name></span></div><div class="title" data-title></div><div class="date-line">日づけ <span class="value" data-date></span></div><div class="sheet-kind" data-kind></div></header><ol class="problem-grid" data-problems></ol></section></template>
   <script src="../shared/columns-number-control.js?v=answer-line-none"></script>
   <script src="app.js?v=answer-line-none"></script>
-  <script src="../shared/print-adjustments.js?v=answer-line-none"></script>
+  <script src="../shared/print-adjustments.js?v=answer-line-none&amp;screen=1"></script>
+  <script src="../shared/worksheet-navigation.js?v=20261224-ui1"></script>
 </body>
 </html>
