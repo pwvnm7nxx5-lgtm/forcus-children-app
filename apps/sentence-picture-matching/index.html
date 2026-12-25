@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>絵と文のマッチング作成</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261224-color1">
+  <link rel="stylesheet" href="styles.css?v=20261225-color-all1">
   <link rel="stylesheet" href="../shared/calc-navigation.css?v=20261215-calc1">
   <link rel="stylesheet" href="../shared/worksheet-navigation.css?v=20261224-ui1">
 </head>
@@ -21,7 +21,6 @@
       <section class="settings-section">
         <h2>問題の設定</h2>
         <p class="explain">「だれが」「どうする」の短い文を読み、絵と対応させます。</p>
-        <label class="field"><span>出題する絵</span><select id="artSource"><option value="all" selected>すべての絵</option><option value="new">新しいイラスト（カラー対応）</option><option value="legacy">従来の線画</option></select></label>
         <label class="field"><span>文節数（難易度）</span><select id="difficulty"><option value="mixed">混ぜて出題</option><option value="2">2文節</option><option value="3">3文節</option><option value="4">4文節以上</option></select></label>
         <div class="row-fields">
           <label class="field"><span>1枚の組数</span><select id="pairCount"><option value="2">2組</option><option value="3">3組</option><option value="4" selected>4組</option><option value="5">5組</option><option value="6">6組</option></select></label>
@@ -32,9 +31,6 @@
       </section>
       <section class="settings-section paper-information">
         <h2>印刷の設定</h2>
-        <label class="field" id="artModeRow"><span>イラストの印刷色</span><select id="artMode"><option value="gray" selected>白黒</option><option value="color">カラー</option></select></label>
-        <p class="explain" id="artModeHelp">カラーにすると、新しいイラストをカラーで印刷します。従来の線画は白黒のままです。</p>
-        <p class="explain" id="legacyArtHelp" hidden>従来の線画は白黒で印刷します。</p>
         <p>用紙：A4・縦</p>
         <p id="bankCount" class="explain"></p>
         <details><summary>出題する文と絵</summary><div id="catalog" class="catalog"></div></details>
@@ -50,23 +46,23 @@
     </aside>
     <main class="preview-wrap" aria-label="印刷プレビュー"><div id="pages" class="pages"></div></main>
   </div>
-  <script src="art-data/g01.js?v=20261224-art2"></script>
-  <script src="art-data/g02.js?v=20261224-art2"></script>
-  <script src="art-data/g03.js?v=20261224-art2"></script>
-  <script src="art-data/g04.js?v=20261224-art2"></script>
-  <script src="art-data/g05.js?v=20261224-art2"></script>
-  <script src="art-data/g06.js?v=20261224-art2"></script>
-  <script src="art-data/g07.js?v=20261224-art2"></script>
-  <script src="art-data/g08.js?v=20261224-art2"></script>
-  <script src="art-data/g09.js?v=20261224-art2"></script>
-  <script src="art-data/g10.js?v=20261224-art2"></script>
-  <script src="art-data/g11.js?v=20261224-art2"></script>
-  <script src="art-data/g12.js?v=20261224-art2"></script>
-  <script src="art-data/g13.js?v=20261224-art2"></script>
-  <script src="art-data/g14.js?v=20261224-art2"></script>
-  <script src="art-data/g15.js?v=20261224-art2"></script>
-  <script src="art-data/g16.js?v=20261224-art2"></script>
-  <script src="art-data/g17.js?v=20261224-art2"></script>
+  <script src="art-data/g01.js?v=20261225-color-all1"></script>
+  <script src="art-data/g02.js?v=20261225-color-all1"></script>
+  <script src="art-data/g03.js?v=20261225-color-all1"></script>
+  <script src="art-data/g04.js?v=20261225-color-all1"></script>
+  <script src="art-data/g05.js?v=20261225-color-all1"></script>
+  <script src="art-data/g06.js?v=20261225-color-all1"></script>
+  <script src="art-data/g07.js?v=20261225-color-all1"></script>
+  <script src="art-data/g08.js?v=20261225-color-all1"></script>
+  <script src="art-data/g09.js?v=20261225-color-all1"></script>
+  <script src="art-data/g10.js?v=20261225-color-all1"></script>
+  <script src="art-data/g11.js?v=20261225-color-all1"></script>
+  <script src="art-data/g12.js?v=20261225-color-all1"></script>
+  <script src="art-data/g13.js?v=20261225-color-all1"></script>
+  <script src="art-data/g14.js?v=20261225-color-all1"></script>
+  <script src="art-data/g15.js?v=20261225-color-all1"></script>
+  <script src="art-data/g16.js?v=20261225-color-all1"></script>
+  <script src="art-data/g17.js?v=20261225-color-all1"></script>
   <!-- color-art-scripts -->
   <script src="art-data/g18.js?v=20261224-color1"></script>
   <script src="art-data/g19.js?v=20261224-color1"></script>
@@ -92,7 +88,7 @@
   <script src="catalog.js?v=20261224-art2"></script>
   <script src="levels.js?v=20261224-level97"></script>
   <script src="levels-additions.js?v=20261224-color1"></script>
-  <script src="app.js?v=20261224-color1"></script>
+  <script src="app.js?v=20261225-color-all1"></script>
   <script src="../shared/worksheet-navigation.js?v=20261224-ui1"></script>
 </body>
 </html>

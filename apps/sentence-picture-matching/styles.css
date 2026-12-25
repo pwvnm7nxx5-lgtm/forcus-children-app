@@ -20,7 +20,6 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
 .answer-page .number-space{color:var(--answer)}
 .sentence-card .artwork{flex:1;min-height:0;padding:calc(2.2 * var(--paper-mm));display:grid;place-items:center}
 .sentence-card svg,.sentence-card img{display:block;max-width:100%;width:100%;height:100%;max-height:100%;object-fit:contain}
-.gray-art .artwork svg{filter:grayscale(1)}
 .sentence-words{display:grid;grid-template-columns:repeat(var(--word-columns),minmax(0,1fr));column-gap:calc(5 * var(--paper-mm));row-gap:calc(5 * var(--paper-mm));border-top:calc(.45 * var(--paper-mm)) solid #555;padding-top:calc(5 * var(--paper-mm));padding-inline-start:calc(10.5833333333 * var(--paper-mm));list-style:none;margin:calc(1 * var(--paper-mm)) 0 0;flex:none}
 .sentence-word{display:flex;align-items:center;gap:calc(3 * var(--paper-mm));font-size:calc(var(--word-font-mm) * var(--paper-mm));line-height:1.35;min-height:calc(14 * var(--paper-mm));font-weight:500;min-width:0;overflow-wrap:normal;word-break:normal}
 .sentence-word .word-number{display:grid;width:calc(11 * var(--paper-mm));height:calc(11 * var(--paper-mm));border:calc(.35 * var(--paper-mm)) solid #555;place-items:center;flex:none;font:600 calc(6.5 * var(--paper-mm))/1 "Yu Gothic",Meiryo,sans-serif}
@@ -58,4 +57,3 @@ body{margin:0;color:#19354a;font-family:"Yu Gothic",Meiryo,sans-serif}
 .sentence-instruction,.sentence-footer{flex:none}
 
 /* A monochrome-only source has no meaningful print color setting. */
-#artModeRow[hidden],#artModeHelp[hidden],#legacyArtHelp[hidden]{display:none!important}

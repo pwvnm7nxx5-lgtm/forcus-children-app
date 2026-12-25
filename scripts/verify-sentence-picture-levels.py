@@ -22,11 +22,11 @@ with sync_playwright() as p:
  page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(url);page.evaluate('document.fonts.ready')
  records=page.evaluate("window.SentencePictureWorksheet.listPrompts('mixed','legacy')")
- by={x['id']:x for x in records}
+ by={x['id']:x for x in page.evaluate('window.SentencePictureWorksheet.listPrompts()')}
  scenes=page.evaluate('window.SentencePictureCatalog.filter(x=>!x.monochromeImage).map(({id,text,image,conflicts})=>({id,text,conflicts,hasArt:image.startsWith("data:image/webp;base64,")}))')
  sm={s['id']:s for s in scenes}
  assert len(scenes)==len(sm)==100 and all(s['hasArt'] for s in scenes)
- assert len(records)==len(by)==len(set(r['text'] for r in records))==190
+ assert len(records)==len(set(r['id'] for r in records))==len(set(r['text'] for r in records))==190 and len(by)==482
  for row in source['items']:
   orig=[v for v in row['variants'] if v['original']]
   assert len(orig)==1 and orig[0]['text']==sm[row['id']]['text']
@@ -64,8 +64,9 @@ with sync_playwright() as p:
   page.goto(url+'#data='+quote(json.dumps(payload,ensure_ascii=False,separators=(',',':'))));await_all()
   s=page.evaluate('window.SentencePictureWorksheet.getState()')
   assert s['sheets']==payload['sheets'] and s['settings']['difficulty']==level
-  assert page.locator('#artMode').input_value()==('color' if old else 'gray')
-  assert page.locator('#artSource').input_value()==('all' if old else 'legacy')
+  assert page.locator('#artMode').count()==0
+  assert 'artMode' not in page.evaluate('window.SentencePictureWorksheet.getState().settings')
+  assert page.locator('#artSource').count()==0 and 'artSource' not in s['settings']
   return s['sheets']
  def check_dom(sheets):
   data=page.evaluate("""()=>{
@@ -108,7 +109,7 @@ with sync_playwright() as p:
     for id in s['words']:assert normal(by[id]['text']) in txt,(i,id,by[id]['text'],txt)
   page.emulate_media(media='screen');page.evaluate("window.dispatchEvent(new Event('afterprint'))")
   return len(geom)
- # Historical shares with original ids and color survive, without enabling color.
+ # Historical shares retain original IDs and use the color artwork.
  oldids=[s['id'] for s in scenes[:12]];s=share([oldids[:6],oldids[6:]],old=True);check_dom(s)
  result['oldShare']=True
  coverage=0;sample_files=[]
@@ -133,9 +134,10 @@ with sync_playwright() as p:
  # Navigation from actual controls, maximum 6 pairs × 20 sheets.
  for level in levels:
   page.goto('about:blank');page.goto(url)
-  page.locator('#artSource').select_option('legacy');page.locator('#difficulty').select_option(level);page.locator('#pairCount').select_option('6')
+  page.locator('#difficulty').select_option(level);page.locator('#pairCount').select_option('6')
   page.locator('#sheetCount').select_option('20');page.locator('#textSize').select_option('large');await_all()
-  assert page.locator('#catalog figure').count()==levels[level]
+  all_count=page.evaluate('(level)=>window.SentencePictureWorksheet.listPrompts(level).length',level)
+  assert page.locator('#catalog figure').count()==all_count
   s=page.evaluate('window.SentencePictureWorksheet.getState().sheets')
   assert len(s)==20;check_dom(s)
   page.locator('#includeAnswers').set_checked(True)
